@@ -2,7 +2,7 @@
 
 Resimce (emoji) içeren Türkçe cümleleri resimcesiz, düz Türkçeye çevirmeyi amaçlayan TÜBİTAK 2204-A lise projesinin sitesi.
 
-Proje geliştirme aşamasındadır. Sözlük, Gemini çevirisi, Yöntem ve Kaynakça sayfaları hazırdır. Projenin kendi modeli henüz eğitilmedi.
+Proje geliştirme aşamasındadır. Sözlük, Gemini çevirisi, Yöntem ve Kaynakça sayfaları hazırdır. Projenin kendi modeli (TF-IDF ve lojistik regresyon) tarayıcıda çalışır; eğitimde görmediği 1.250 örnekte yapay zekâ etiketleriyle uyumu %71,4’tür.
 
 ## Kurulum
 

@@ -64,8 +64,7 @@ export default function SourcesPage() {
           Yararlanılan araştırmalar / kullanılması planlanan veriler
         </h2>
         <p className="mt-4 leading-7">
-          Bu bölümdeki verilerle henüz bir model eğitmedik ve bir sonuç elde
-          etmedik.
+          Bu bölümdeki veriler modelimizin eğitiminde kullanılmadı.
         </p>
         <SourceList items={research} />
       </section>

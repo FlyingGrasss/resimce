@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Yöntem",
   description:
-    "Resimce (emoji) içeren cümleleri düz Türkçeye çevirme projesinin sözlük verisi, planlanan modeli, puanları ve sınırları.",
+    "Resimce (emoji) içeren cümleleri düz Türkçeye çevirme projesinin sözlük verisi, kendi modeli, puanları ve sınırları.",
   path: "/yontem",
 });
 
@@ -40,7 +40,7 @@ export default function MethodPage() {
       <p className="mt-6 text-lg leading-8">
         Aynı resimce (emoji) farklı cümlelerde farklı anlamlara gelebilir. Bu projede
         resimcenin cümledeki anlamını bulup cümleyi resimcesiz Türkçeyle yazmayı
-        amaçlıyoruz. Proje sürmektedir ve henüz bir araştırma sonucumuz yoktur.
+        amaçlıyoruz.
       </p>
 
       <Section id="sozluk-verisi" title="Sözlük verisi">
@@ -62,22 +62,33 @@ export default function MethodPage() {
         </p>
       </Section>
 
-      <Section id="model" title="Planlanan model">
+      <Section id="model" title="Projenin modeli">
         <p>
-          Projenin kendi modelini henüz eğitmedik. Çeviri sayfasında şu anda
-          yalnızca Google Gemini’ye bağlanan bölüm çeviri yapmak üzere
-          hazırlandı.
+          Çeviri sayfasında iki sistem yan yana çalışır: Google Gemini ve bizim
+          eğittiğimiz model. Bizim modelimiz cümleyi yeniden yazmaz. Her
+          resimcenin cümledeki anlamını sevgi, teşekkür, gülme, alay, üzüntü,
+          öfke, onay, kutlama, rica, şaşkınlık ve düz anlam arasından seçer.
+          Emin olamadığında anlamı belirsiz bırakır. Model tarayıcıda çalışır,
+          yazılan metni bir yere göndermez.
         </p>
         <p>
-          Modelde iki yöntemi birlikte kullanmayı planlıyoruz. TF-IDF, bir
-          cümledeki sözcüklere ne kadar ayırt edici olduklarına göre ağırlık
-          verir. Lojistik regresyon ise bu ağırlıklara bakarak resimcenin olası
-          anlamları arasından seçim yapar.
+          Modelde iki yöntemi birlikte kullandık. TF-IDF, bir cümledeki
+          sözcüklere ne kadar ayırt edici olduklarına göre ağırlık verir.
+          Lojistik regresyon ise bu ağırlıklara ve resimcenin kendisine bakarak
+          olası anlamlar arasından seçim yapar.
         </p>
         <p>
-          Eğitim cümlelerinin anlam etiketleri bir yapay zekâ modeliyle
-          hazırlanacak. Bu etiketler hatalı olabileceği için modeli, elle
-          etiketleyeceğimiz ayrı bir test kümesiyle sınayacağız.
+          Eğitimde resimce içeren 6.250 Türkçe örnek kullandık. Örneklerin
+          anlam etiketlerini açık lisanslı Qwen3 8B yapay zekâ modeli hazırladı.
+          Modelimizi, eğitimde görmediği 1.250 örnekte sınadık. Seçimleri
+          örneklerin %71,4’ünde bu etiketlerle aynıydı. Cümleye bakmadan her
+          resimceye en sık anlamını veren basit yöntemde bu oran %67,8’dir.
+        </p>
+        <p>
+          Bu oran, modelin yapay zekâ etiketleriyle uyumunu gösterir.
+          Etiketlerin kendisi de hatalı olabileceği için doğruluk oranı olarak
+          okunmamalıdır. Model gülme ve üzüntüyü iyi, alay, kutlama ve ricayı
+          zayıf ayırt etmektedir.
         </p>
       </Section>
 
