@@ -1,0 +1,121 @@
+{
+  "used": [
+    {
+      "id": "unicode-emoji",
+      "title": "Unicode Emoji, emoji-test.txt",
+      "authors": ["Unicode, Inc."],
+      "url": "https://unicode.org/Public/17.0.0/emoji/emoji-test.txt",
+      "version": "17.0 (4 Ağustos 2025)",
+      "licence": "Unicode-3.0",
+      "usage": "Sözlükteki resimce (emoji) listesi ve grupları."
+    },
+    {
+      "id": "cldr-json",
+      "title": "Unicode CLDR, JSON verisi",
+      "authors": ["Unicode, Inc."],
+      "url": "https://github.com/unicode-org/cldr-json/tree/49.1.0",
+      "version": "49.1.0",
+      "licence": "Unicode-3.0",
+      "usage": "Resimcelerin Türkçe ve diğer Türk dillerindeki adları."
+    },
+    {
+      "id": "tdk-resimce",
+      "title": "Güncel Türkçe Sözlük, “resimce” maddesi",
+      "authors": ["Türk Dil Kurumu"],
+      "url": "https://sozluk.gov.tr/",
+      "version": "Çevrim içi sözlük, 25 Aralık 2026’da bakıldı",
+      "usage": "“Resimce” sözcüğünün anlamı."
+    },
+    {
+      "id": "common-turkic-alphabet",
+      "title": "Declaration on Common Turkic Alphabet",
+      "authors": ["Turkic World Common Alphabet Commission", "Turkic Academy"],
+      "url": "https://www.turkicacademy.org/en/smi/declaration-common-turkic-alphabet",
+      "version": "16 Eylül 2024 tarihli duyuru",
+      "usage": "Ortak Türk Alfabesi’yle yapılan yazımların dayanağı."
+    }
+  ],
+  "research": [
+    {
+      "id": "emoji-ambiguity-paper",
+      "title": "On the Context-Free Ambiguity of Emoji",
+      "authors": [
+        "Justyna Czestochowska",
+        "Kristina Gligoric",
+        "Maxime Peyrard",
+        "Yann Mentha",
+        "Michal Bien",
+        "Andrea Grutter",
+        "Anita Auer",
+        "Aris Xanthos",
+        "Robert West"
+      ],
+      "url": "https://arxiv.org/abs/2201.06302",
+      "version": "arXiv, 2. sürüm (5 Nisan 2022)",
+      "licence": "CC BY 4.0",
+      "usage": "“Tek başına anlaşılırlık” puanını tasarlarken yararlanılması planlanmaktadır."
+    },
+    {
+      "id": "emoji-ambiguity-data",
+      "title": "On the Context-Free Ambiguity of Emoji, kod ve veri deposu",
+      "authors": ["EPFL Data Science Lab (epfl-dlab)"],
+      "url": "https://github.com/epfl-dlab/emoji-ambiguity",
+      "version": "Son güncelleme 8 Nisan 2022",
+      "licence": "Depoda lisans belirtilmemiş",
+      "usage": "Makalenin verisini incelemek için. Lisansı belirtilmediğinden veriyi sitede yayımlamıyoruz."
+    },
+    {
+      "id": "emoji-sentiment-data",
+      "title": "Emoji Sentiment Ranking",
+      "authors": [
+        "Petra Kralj Novak",
+        "Jasmina Smailović",
+        "Borut Sluban",
+        "Igor Mozetič"
+      ],
+      "url": "http://hdl.handle.net/11356/1048",
+      "version": "1.0",
+      "licence": "CC BY-SA 4.0",
+      "usage": "Resimcelerin taşıdığı duyguyu karşılaştırmak için kullanılması planlanmaktadır."
+    },
+    {
+      "id": "emoji-sentiment-paper",
+      "title": "Sentiment of Emojis",
+      "authors": [
+        "Petra Kralj Novak",
+        "Jasmina Smailović",
+        "Borut Sluban",
+        "Igor Mozetič"
+      ],
+      "url": "https://doi.org/10.1371/journal.pone.0144296",
+      "version": "PLOS ONE 10(12), e0144296, 2015",
+      "licence": "CC BY 4.0",
+      "usage": "Emoji Sentiment Ranking verisinin nasıl hazırlandığını anlatan makale."
+    },
+    {
+      "id": "turkish-offensive-language",
+      "title": "turkish-offensive-language-detection",
+      "authors": ["T. Tanyel", "B. Alkurdi", "S. Ayvaz"],
+      "url": "https://huggingface.co/datasets/Toygar/turkish-offensive-language-detection",
+      "version": "5aff92f (31 Ekim 2023)",
+      "licence": "CC BY 2.0 (veri kartında belirtilen)",
+      "usage": "İçindeki resimceli Türkçe cümlelerin model eğitiminde kullanılması planlanmaktadır."
+    },
+    {
+      "id": "cakar-bostanci-2023",
+      "title": "Dijital Beden Dili: Uluslararası Öğrencilerin Emojileri Anlamlandırması",
+      "authors": ["İlknur Çakar", "Mustafa Bostancı"],
+      "url": "https://dergipark.org.tr/tr/pub/e-gifder/article/1199106",
+      "version": "Gümüşhane Üniversitesi İletişim Fakültesi Elektronik Dergisi 11(1), 223-248, 2023",
+      "usage": "Öğrencilerin resimceleri nasıl anlamlandırdığı konusunda yararlanılması planlanmaktadır."
+    },
+    {
+      "id": "kirik-bilge-2021",
+      "title": "Dijital Çağın Evrensel İletişim Kodu: Emojilerin Üniversite Öğrencileri Üzerindeki Etkisi",
+      "authors": ["Ali Murat Kırık", "Ramazan Bilge"],
+      "url": "https://dergipark.org.tr/tr/pub/inifedergi/article/875602",
+      "version": "İnönü Üniversitesi İletişim Fakültesi Elektronik Dergisi 6(2), 361-385, 2021",
+      "usage": "Üniversite öğrencilerinin resimce kullanımı konusunda yararlanılması planlanmaktadır."
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "emojiVersion": "17.0",
+  "cldrVersion": "49.1.0",
+  "licence": "Unicode-3.0 (UNICODE-LICENSE.txt)",
+  "counts": {
+    "fullyQualified": 3944,
+    "components": 9,
+    "total": 3953
+  },
+  "coverage": {
+    "tr": 3953,
+    "az": 3953,
+    "uz": 3953,
+    "tk": 3953,
+    "kk": 3953,
+    "ky": 3953,
+    "ba": 3950,
+    "cv": 3950,
+    "ug": 2804
+  },
+  "noData": [
+    "tt",
+    "sah"
+  ],
+  "commonSpelling": {
+    "reviewed": 0,
+    "outsideAlphabet": [
+      "1F54B",
+      "1F1E6-1F1FD",
+      "1F1E8-1F1EE"
+    ]
+  },
+  "sources": [
+    {
+      "file": "emoji-test.txt",
+      "url": "https://unicode.org/Public/17.0.0/emoji/emoji-test.txt",
+      "sha256": "1d8a944f88d7952f7ef7c5167fef3c67995bcae24543949710231b03a201acda"
+    },
+    {
+      "file": "UNICODE-LICENSE.txt",
+      "url": "https://www.unicode.org/license.txt",
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    {
+      "file": "tr-annotations.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-full/annotations/tr/annotations.json",
+      "sha256": "fb0e681274bfc627e8008935034618e362ec832e15b70bed1c095d89951de03f"
+    },
+    {
+      "file": "tr-derived.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/tr/annotations.json",
+      "sha256": "60b5191d713f9a69274490c0f9b0ce4752d20da778e797ad573df8617af92e4a"
+    },
+    {
+      "file": "az-annotations.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-full/annotations/az/annotations.json",
+      "sha256": "2f751211dc124c1732f1756577b8f445ad2bf5acac63fd437890fbda15111599"
+    },
+    {
+      "file": "az-derived.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/az/annotations.json",
+      "sha256": "d04848f1655616be63e3a6244869e97ca376a92cf896218d7b4d2fd4c3a0f3b2"
+    },
+    {
+      "file": "uz-annotations.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-full/annotations/uz/annotations.json",
+      "sha256": "f24c0fcb04b3e1deab01b996b8890010a13629b5c5f06187a95afced6c319573"
+    },
+    {
+      "file": "uz-derived.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/uz/annotations.json",
+      "sha256": "5e05228445f0a0d95d7d50f500c7b8eee34b3dd456b92aa9866c0afa096d40ab"
+    },
+    {
+      "file": "tk-annotations.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-full/annotations/tk/annotations.json",
+      "sha256": "866f09e8e906c5e27b5a2553338644733d4f907369163e19a457822eddab6bad"
+    },
+    {
+      "file": "tk-derived.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/tk/annotations.json",
+      "sha256": "2c64d788daa8ab31debd4ce69523ac339bdf57032d435b4b759dd7a65786136f"
+    },
+    {
+      "file": "kk-annotations.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-full/annotations/kk/annotations.json",
+      "sha256": "58d8774e3adb3746191d4cb6d14bbbcfc09eaf87a4ceb1df3224b7f4706ccf2c"
+    },
+    {
+      "file": "kk-derived.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/kk/annotations.json",
+      "sha256": "3e0b0f028584b7f4854ee2aee7dce4faf6d1dd4c87d34e009418848c67e041fd"
+    },
+    {
+      "file": "ky-annotations.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-full/annotations/ky/annotations.json",
+      "sha256": "f464818b09fd577cdf6605134b24cafe6f1688ea600264038f72641b12576bc0"
+    },
+    {
+      "file": "ky-derived.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/ky/annotations.json",
+      "sha256": "9f4f96e013d59d304b839a6f8ef51de239f9e45958ad70092c0cf46fc5f0f5a5"
+    },
+    {
+      "file": "ba-annotations.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-full/annotations/ba/annotations.json",
+      "sha256": "df136e51c166282d1b303be59efb5ec631c888459025e68755a82e9662435ab5"
+    },
+    {
+      "file": "ba-derived.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/ba/annotations.json",
+      "sha256": "d63b8cc0706db099ba8aba097ed7837e79ea9add40e2b0198b1a5b953bfe0435"
+    },
+    {
+      "file": "cv-annotations.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-full/annotations/cv/annotations.json",
+      "sha256": "5853627bdf20c694e037da38e55514b325de31ed0906df6c66204cecd2107b6c"
+    },
+    {
+      "file": "cv-derived.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/cv/annotations.json",
+      "sha256": "d30089bb4837c3803b61024440e7bb162a345962575b62c2f6822bf1de5a551e"
+    },
+    {
+      "file": "ug-annotations.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-full/annotations/ug/annotations.json",
+      "sha256": "19bfc6dfe2f9dcbb1b1939b9f7ccce1cd4ac3298e63900205f94615586a538ff"
+    },
+    {
+      "file": "ug-derived.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/ug/annotations.json",
+      "sha256": "825dce62620beb042bebd846215a02f3c3fc98c6e8e12998363aa955bb682641"
+    }
+  ]
+}
