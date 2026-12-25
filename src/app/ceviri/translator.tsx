@@ -32,9 +32,9 @@ type GeminiState =
 
 const announcements: Record<GeminiState["status"], string> = {
   idle: "",
-  loading: "Gemini metni çeviriyor.",
-  success: "Gemini çevirisi hazır.",
-  error: "Gemini çevirisi alınamadı.",
+  loading: "Yapay zekâ metni çeviriyor.",
+  success: "Yapay zekâ yorumu hazır.",
+  error: "Yapay zekâ yorumu alınamadı.",
 };
 
 function validate(text: string): string | null {
@@ -147,7 +147,7 @@ export function Translator() {
           {length.toLocaleString("tr-TR")}/{maxCharacters} karakter, en fazla {MAX_EMOJI} resimce
         </p>
         <p id="cumle-gizlilik" className="mt-3 text-sm leading-6">
-          Yazdığınız metin çevrilmek üzere Google Gemini’ye gönderilir. Ad,
+          Yazdığınız metin çevrilmek üzere Google’ın yapay zekâ hizmetine gönderilir. Ad,
           telefon numarası veya adres gibi kişisel bilgiler yazmayın. Bir
           sohbeti yapıştırıyorsanız önce adları ve telefon numaralarını silin.
         </p>
@@ -201,12 +201,12 @@ export function Translator() {
         </section>
 
         <section
-          aria-labelledby="gemini"
+          aria-labelledby="yapay-zeka"
           aria-busy={loading}
           className="min-w-0 rounded-container border border-border p-5 sm:p-6"
         >
-          <h2 id="gemini" className="text-xl font-bold">
-            Gemini
+          <h2 id="yapay-zeka" className="text-xl font-bold">
+            Yapay zekâ yorumu
           </h2>
           {gemini.status === "idle" && (
             <p className="mt-4 leading-7 text-muted">

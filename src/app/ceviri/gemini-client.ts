@@ -60,7 +60,7 @@ export async function translateWithGemini(
           ? body.message
           : response.status === 429
             ? "Çok fazla istek gönderildi. Biraz bekleyip yeniden deneyin."
-            : "Gemini’den geçerli bir yanıt alınamadı. Yeniden deneyin.",
+            : "Yapay zekâdan geçerli bir yanıt alınamadı. Yeniden deneyin.",
       retryAfterSeconds: readRetryAfter(response),
     };
   } catch (error) {

@@ -404,21 +404,21 @@ function describeFailure(
       return fail(
         504,
         "GEMINI_TIMEOUT",
-        "Gemini zamanında yanıt vermedi. Yeniden deneyin.",
+        "Yapay zekâ zamanında yanıt vermedi. Yeniden deneyin.",
       );
     case "rate_limited":
     case "unavailable":
       return fail(
         503,
         "GEMINI_BUSY",
-        "Gemini şu anda yoğun. Biraz bekleyip yeniden deneyin.",
+        "Yapay zekâ hizmeti şu anda yoğun. Biraz bekleyip yeniden deneyin.",
         failure.retryAfterSeconds ?? DEFAULT_COOLDOWN_SECONDS,
       );
     case "bad_output":
       return fail(
         502,
         "GEMINI_BAD_OUTPUT",
-        "Gemini geçerli bir çeviri üretemedi. Yeniden deneyin.",
+        "Yapay zekâ geçerli bir çeviri üretemedi. Yeniden deneyin.",
       );
     case "truncated":
       return fail(
@@ -430,7 +430,7 @@ function describeFailure(
       return fail(
         502,
         "GEMINI_REJECTED",
-        "Gemini çevirisi şu anda kullanılamıyor.",
+        "Yapay zekâ çevirisi şu anda kullanılamıyor.",
       );
   }
 }
@@ -712,7 +712,7 @@ export function createGeminiHandler(
         return fail(
           503,
           "GEMINI_NOT_CONFIGURED",
-          "Gemini çevirisi şu anda kullanılamıyor.",
+          "Yapay zekâ çevirisi şu anda kullanılamıyor.",
         );
       }
 
