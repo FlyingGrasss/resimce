@@ -35,6 +35,13 @@ node training\infer.mjs training\work\model # parity of the JavaScript inference
 `prepare.py` refuses to replace an existing gold sheet. Changing `senses.json` or the prompt in `label.py` needs a new
 `PROMPT_VERSION`; `train.py` refuses to mix versions.
 
+## BERTurk experiment (not used on the site)
+
+`bert.py` fine-tunes [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased) and
+[TurkishBERTweet](https://huggingface.co/VRLLAB/TurkishBERTweet) (both MIT) on the same rows. It needs its own environment
+with `torch` and `transformers`, and a GPU. BERTurk won on the validation part. On the same 1,250 test rows it agrees with
+the machine labels in 75.2% of cases (mean of three seeds: 75.6, 74.9, 75.0), against 71.4% for the site's model.
+
 ## Decisions
 
 - Emoji are found by `src/lib/emoji.ts` itself, through `parse.mjs`.
