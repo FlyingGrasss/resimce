@@ -8,12 +8,23 @@ export const siteTagline =
 export const siteDescription =
   "Resimce (emoji) içeren Türkçe cümleleri resimcesiz, düz Türkçeye çevirmeyi amaçlayan lise araştırma projesi.";
 
-export const socialImage = {
-  url: "/opengraph-image",
+// Static files in public/, rendered by scripts/site/images.mts.
+const imageAlt = `${siteName}: ${siteTagline}`;
+export const openGraphImages = [
+  {
+    url: "/icon.png",
+    width: 1080,
+    height: 1080,
+    alt: `${siteName} simgesi`,
+    type: "image/png",
+  },
+  { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: imageAlt },
+];
+export const twitterImage = {
+  url: "/twitter-image.jpg",
   width: 1200,
-  height: 630,
-  type: "image/png",
-  alt: `${siteName}: ${siteTagline}`,
+  height: 675,
+  alt: imageAlt,
 };
 
 export function absoluteUrl(path: string) {
@@ -50,13 +61,13 @@ export function pageMetadata({
       url: path,
       title: fullTitle,
       description,
-      images: [socialImage],
+      images: openGraphImages,
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [socialImage],
+      images: twitterImage,
     },
     ...(noIndex && { robots: { index: false, follow: true } }),
   };

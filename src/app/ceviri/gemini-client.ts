@@ -15,7 +15,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isTranslationResult(value: unknown): value is TranslationResult {
   return (
     isRecord(value) &&
-    typeof value.plainText === "string" &&
+    Array.isArray(value.lines) &&
     typeof value.version === "string" &&
     Array.isArray(value.meanings) &&
     isRecord(value.index)

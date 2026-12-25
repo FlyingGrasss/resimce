@@ -1,0 +1,58 @@
+{
+  "name": "Resimce",
+  "short_name": "Resimce",
+  "description": "Resimce (emoji) içeren Türkçe cümleleri resimcesiz, düz Türkçeye çevirmeyi amaçlayan lise araştırma projesi.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "browser"],
+  "orientation": "any",
+  "lang": "tr",
+  "dir": "ltr",
+  "categories": ["education", "productivity"],
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Çeviri",
+      "url": "/ceviri",
+      "description": "Resimceli bir metni düz Türkçeye çevirin"
+    },
+    {
+      "name": "Sözlük",
+      "url": "/sozluk",
+      "description": "Resimcelerin Türkçe adlarını arayın"
+    },
+    {
+      "name": "Yöntem",
+      "url": "/yontem",
+      "description": "Projenin yöntemini ve puanlarını okuyun"
+    }
+  ]
+}

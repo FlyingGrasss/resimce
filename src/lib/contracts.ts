@@ -48,18 +48,30 @@ export interface Meaning {
   /** Matches Occurrence.ordinal. */
   ordinal: number;
   sense: SenseId;
-  /** Turkish explanation of the meaning in this sentence. */
+  /** Turkish explanation of the meaning at this place in the text. */
   gloss: string;
   kind: MeaningKind;
   evidence?: string;
 }
 
-export interface ContextFreeScore {
+/** How far people agree on an emoji shown without any text. */
+export interface EmojiScore {
+  /** Share of answers giving the most common word, 0-100. */
   score: number;
+  answers: number;
+  /** The score belongs to the form without skin tone or gender. */
+  fromBase: boolean;
+}
+
+export interface ContextFreeScore {
+  /** Mean over the covered occurrences; null when none is covered. */
+  score: number | null;
   /** Emoji that had a usable score. */
   covered: number;
   /** All emoji considered. */
   total: number;
+  /** One entry per occurrence, by ordinal; null when there is no data. */
+  items: (EmojiScore | null)[];
 }
 
 /** Aggregates only; never individual survey responses. */
@@ -78,11 +90,19 @@ export interface IndexBreakdown {
 
 export type TranslationEngine = "project" | "gemini";
 
+/** The translation of one input line that contains an emoji. */
+export interface TranslatedLine {
+  /** Zero-based index among all lines of the input. */
+  line: number;
+  /** Emoji-free Turkish, one line, without a chat message's time and sender. */
+  text: string;
+}
+
 export interface TranslationResult {
   engine: TranslationEngine;
   version: string;
-  /** Turkish text without emoji. */
-  plainText: string;
+  /** Exactly one entry per input line containing an emoji, in input order. */
+  lines: TranslatedLine[];
   meanings: Meaning[];
   index: IndexBreakdown;
 }

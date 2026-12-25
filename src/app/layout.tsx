@@ -1,16 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
-import { siteDescription, siteName, siteUrl, socialImage } from "@/lib/site";
+import {
+  openGraphImages,
+  siteDescription,
+  siteName,
+  siteUrl,
+  twitterImage,
+} from "@/lib/site";
 import "./globals.css";
 
 // The canonical URL is set per page, because every page would inherit it from
-// here. The icon and manifest links come from the files in this folder.
+// here. The icons, images and manifest are static files in public/: Next's file
+// conventions in this folder would override what is declared here.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: siteName, template: `%s | ${siteName}` },
   description: siteDescription,
   applicationName: siteName,
+  manifest: "/manifest.json",
   keywords: [
     "resimce",
     "emoji",
@@ -27,13 +35,26 @@ export const metadata: Metadata = {
     siteName,
     title: siteName,
     description: siteDescription,
-    images: [socialImage],
+    images: openGraphImages,
   },
+  // WhatsApp shows the square image.
+  other: { "og:image:secure_url": "/icon.png" },
   twitter: {
     card: "summary_large_image",
     title: siteName,
     description: siteDescription,
-    images: [socialImage],
+    images: twitterImage,
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon.png", type: "image/png", sizes: "1080x1080" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180" },
+      { url: "/icon-192.png", sizes: "192x192" },
+    ],
   },
   robots: {
     index: true,

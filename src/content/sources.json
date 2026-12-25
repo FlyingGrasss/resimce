@@ -33,9 +33,7 @@
       "url": "https://www.turkicacademy.org/en/smi/declaration-common-turkic-alphabet",
       "version": "16 Eylül 2024 tarihli duyuru",
       "usage": "Ortak Türk Alfabesi’yle yapılan yazımların dayanağı."
-    }
-  ],
-  "research": [
+    },
     {
       "id": "emoji-ambiguity-paper",
       "title": "On the Context-Free Ambiguity of Emoji",
@@ -53,7 +51,7 @@
       "url": "https://arxiv.org/abs/2201.06302",
       "version": "arXiv, 2. sürüm (5 Nisan 2022)",
       "licence": "CC BY 4.0",
-      "usage": "“Tek başına anlaşılırlık” puanını tasarlarken yararlanılması planlanmaktadır."
+      "usage": "“Tek başına anlaşılırlık” puanının dayandığı araştırma. Katılımcıların %97’sinin ana dili İngilizcedir."
     },
     {
       "id": "emoji-ambiguity-data",
@@ -62,8 +60,10 @@
       "url": "https://github.com/epfl-dlab/emoji-ambiguity",
       "version": "Son güncelleme 8 Nisan 2022",
       "licence": "Depoda lisans belirtilmemiş",
-      "usage": "Makalenin verisini incelemek için. Lisansı belirtilmediğinden veriyi sitede yayımlamıyoruz."
-    },
+      "usage": "“Tek başına anlaşılırlık” puanını bu verideki yanıtlardan kendimiz hesapladık. Lisans belirtilmediği için yanıtları yayımlamıyor, yalnızca hesapladığımız puanları ve yanıt sayılarını kaynak göstererek veriyoruz."
+    }
+  ],
+  "research": [
     {
       "id": "emoji-sentiment-data",
       "title": "Emoji Sentiment Ranking",

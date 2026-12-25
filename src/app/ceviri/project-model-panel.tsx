@@ -2,6 +2,8 @@
  * The only place that knows about the project's own model.
  * Once it is trained, run the local inference function on `submittedText` here
  * and show its TranslationResult with <ResultView>, as the Gemini panel does.
+ * emojiLines() gives the lines to translate; contextFreeScore() fills the
+ * context-free part of its index.
  */
 export function ProjectModelPanel({
   submittedText,

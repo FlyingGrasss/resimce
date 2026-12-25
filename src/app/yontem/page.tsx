@@ -96,8 +96,31 @@ export default function MethodPage() {
         <h3 className="font-bold">Tek başına anlaşılırlık</h3>
         <p>
           Bir resimcenin cümle olmadan ne kadar anlaşıldığını gösterir. Bu puanı
-          henüz ölçmedik. Ölçülmemiş bir puan sıfır demek olmadığı için sitede
-          “Henüz ölçülmedi” yazıyoruz.
+          “On the Context-Free Ambiguity of Emoji” araştırmasının açık verisiyle
+          hesapladık. Araştırmada katılımcılar 1.319 resimceyi yanında bir metin
+          olmadan görüp her birini tek sözcükle anlatmıştır. Her resimce için 22
+          ile 33 arasında yanıt vardır.
+        </p>
+        <p>
+          Puan, en çok verilen sözcüğün yanıt sayısının bütün yanıtlara
+          bölünmesiyle bulunur. Örneğin 30 kişiden 24’ü aynı sözcüğü yazdıysa
+          puan %80 olur. Saymadan önce büyük harfleri küçülttük. Bir sözcüğün
+          İngilizce çoğul, “-ing” ve “-ed” ekli biçimlerini de yalın biçimi aynı
+          resimce için yazılmışsa onunla birlikte saydık. Eş anlamlı sözcükleri
+          birleştirmedik, bu nedenle puan gerçek anlaşmadan düşük çıkabilir.
+        </p>
+        <p>
+          Metnin puanı, içindeki resimcelerin puanlarının ortalamasıdır. Ten
+          rengi veya cinsiyet belirten bir resimcenin kendi verisi yoksa bunları
+          belirtmeyen biçimin puanını kullanıyor ve bunu puanın yanında
+          yazıyoruz. Bayraklar ve yeni resimceler gibi verisi olmayanlar için
+          “Bu resimce için veri yok” yazıyoruz ve bunları ortalamaya katmıyoruz.
+        </p>
+        <p>
+          Bu araştırmanın katılımcıları ABD’de yaşıyordu ve %97’sinin ana dili
+          İngilizceydi. Türkçe konuşanlar aynı resimceleri başka biçimde
+          anlayabilir. Bu nedenle puan, projenin kendi verisi hazır olana kadar
+          kullandığımız geçici bir ölçüdür.
         </p>
       </Section>
 

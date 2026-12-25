@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { contextFreeScore } from "../src/lib/context-free.ts";
 import { parseOccurrences } from "../src/lib/emoji.ts";
 import {
   createGeminiHandler,
   MAX_BODY_BYTES,
+  MAX_GLOSS_LENGTH,
   type GeminiHandlerDeps,
   type GeminiLogEntry,
 } from "../src/lib/server/gemini.ts";
+import { emojiLines } from "../src/lib/lines.ts";
 import { createMemoryRateLimiter } from "../src/lib/server/rate-limit.ts";
 import { translationTimeouts } from "../src/lib/server/translation-limits.ts";
 
@@ -16,7 +19,7 @@ const FIRST = "gemini-3.5-flash-lite";
 const SECOND = "gemini-3.1-flash-lite";
 
 const GOOD = {
-  plainText: "Sınavı geçtim, kutluyorum; mutluluktan ağlıyorum.",
+  lines: [{ line: 0, text: "Sınavı geçtim, kutluyorum; mutluluktan ağlıyorum." }],
   meanings: [
     { ordinal: 0, sense: "kutlama", gloss: "Başarıyı kutluyor.", kind: "contextual" },
     { ordinal: 1, sense: "ağlama", gloss: "Yoğun duyguyu anlatıyor.", kind: "uncertain" },
@@ -93,9 +96,9 @@ test("success returns the contract result and keeps the sentence as data", async
     version: FIRST,
     ...GOOD,
     index: {
-      methodVersion: "gemini-contextual-1",
+      methodVersion: "gemini-contextual-2",
       contextual: 50,
-      contextFree: null,
+      contextFree: contextFreeScore(parseOccurrences(SENTENCE)),
       survey: null,
     },
   });
@@ -198,17 +201,31 @@ test("a client abort cancels upstream without a second attempt", async () => {
 });
 
 const [one, two] = GOOD.meanings;
+const saying = (...texts: string[]) => ({
+  ...GOOD,
+  lines: texts.map((text, line) => ({ line, text })),
+});
 const invalidOutputs: Record<string, unknown> = {
   "malformed JSON": "{not json",
   "count mismatch": { ...GOOD, meanings: [one] },
   "wrong order": { ...GOOD, meanings: [two, one] },
   "empty gloss": { ...GOOD, meanings: [one, { ...two, gloss: " " }] },
   "unknown kind": { ...GOOD, meanings: [one, { ...two, kind: "other" }] },
-  "emoji in plainText": { ...GOOD, plainText: "Sınavı geçtim 🎉" },
-  "unqualified emoji in plainText": { ...GOOD, plainText: "Seni seviyorum ❤" },
-  "© with VS16 in plainText": { ...GOOD, plainText: "Telif ©\uFE0F" },
-  "emoji joined to a text symbol": { ...GOOD, plainText: "Geçtim 😀\u200D❤\uFE0E" },
-  "lone surrogate in plainText": { ...GOOD, plainText: "Sınavı \uD83D geçtim" },
+  "emoji in a line": saying("Sınavı geçtim 🎉"),
+  "unqualified emoji in a line": saying("Seni seviyorum ❤"),
+  "© with VS16 in a line": saying("Telif ©\uFE0F"),
+  "no lines": { ...GOOD, lines: [] },
+  "an extra line": saying("Sınavı geçtim", "Çok mutluyum"),
+  "wrong line index": { ...GOOD, lines: [{ line: 1, text: "Sınavı geçtim" }] },
+  "line break inside a line": saying("Sınavı geçtim\nçok mutluyum"),
+  "unknown key in a line": { ...GOOD, lines: [{ ...GOOD.lines[0], note: "x" }] },
+  "the old plainText shape": { plainText: "Sınavı geçtim", meanings: GOOD.meanings },
+  "gloss over the limit": {
+    ...GOOD,
+    meanings: [one, { ...two, gloss: "a".repeat(MAX_GLOSS_LENGTH + 1) }],
+  },
+  "emoji joined to a text symbol": saying("Geçtim 😀\u200D❤\uFE0E"),
+  "lone surrogate in a line": saying("Sınavı \uD83D geçtim"),
   "bidi override in sense": { ...GOOD, meanings: [{ ...one, sense: "kut\u202Elama" }, two] },
   "bidi isolate in gloss": { ...GOOD, meanings: [one, { ...two, gloss: "Ağ\u2067lıyor." }] },
   "control character in gloss": { ...GOOD, meanings: [one, { ...two, gloss: "Ağ\u0000lıyor." }] },
@@ -222,11 +239,11 @@ for (const [name, output] of Object.entries(invalidOutputs)) {
 }
 
 test("bare © is text in both the input and the translation", async () => {
-  const output = { ...GOOD, plainText: "© 2026 Sınavı geçtim, çok mutluyum." };
+  const output = saying("© 2026 Sınavı geçtim, çok mutluyum.");
   const { handle, calls } = setup([() => upstream(output)]);
   const response = await handle(post({ text: "© 2026 " + SENTENCE }));
   assert.equal(response.status, 200);
-  assert.equal(((await response.json()) as typeof GOOD).plainText, output.plainText);
+  assert.deepEqual(((await response.json()) as typeof GOOD).lines, output.lines);
 
   await assertError(await handle(post({ text: "Telif hakkı © 2026" })), 400, "NO_EMOJI");
   assert.equal(calls.length, 1);
@@ -266,7 +283,7 @@ test("5000 code points pass, even with every character escaped", async () => {
     (unit) => "\\u" + unit.charCodeAt(0).toString(16),
   );
   assert.ok(escaped.length > 59_000 && escaped.length <= MAX_BODY_BYTES);
-  const output = { plainText: "a".repeat(6000), meanings: meaningsFor(1) };
+  const output = { ...saying("a".repeat(6000)), meanings: meaningsFor(1) };
   const { handle } = setup([() => upstream(output), () => upstream(output)]);
   for (const body of [{ text }, escaped]) {
     assert.equal((await handle(post(body))).status, 200);
@@ -300,15 +317,64 @@ test("100 emoji are listed with ordinals and need 100 meanings", async () => {
   await assertError(await handle(post({ text })), 502, "GEMINI_BAD_OUTPUT");
 });
 
-test("line breaks survive and WhatsApp's hidden marks are not sent", async () => {
-  const text = "\u200E[10:15] A: Geçtim 🎉\n\n\u200E[10:16] B: Harika 😭";
-  const plainText = "[10:15] A: Geçtim, yaşasın\n\n[10:16] B: Harika, ağlıyorum";
-  const { handle, calls } = setup([() => upstream({ ...GOOD, plainText })]);
-  const response = await handle(post({ text }));
-  assert.equal(((await response.json()) as typeof GOOD).plainText, plainText);
+test("only lines with an emoji are requested and returned, without the chat prefix", async () => {
+  const text = [
+    "\u200E[10:15, 12.03.2026] Ada: Geçtim 🎉",
+    "",
+    "[10:16, 12.03.2026] Can: Harika",
+    "12.03.2026 10:17 - Ada: Geçtim 🎉",
+    "Geçtim 🎉",
+  ].join("\r\n");
+  const lines = [0, 3, 4].map((line) => ({ line, text: "Geçtim, yaşasın" }));
+  const output = { lines, meanings: meaningsFor(3) };
+  const [first, ...rest] = lines;
+  const withPrefix = (prefix: string) => ({
+    ...output,
+    lines: [{ line: 0, text: prefix + " Geçtim, yaşasın" }, ...rest],
+  });
+  const altered = withPrefix("[10:16, 12.03.2026] Ada:");
+  const { handle, calls } = setup([
+    () => upstream(output),
+    () => upstream(withPrefix("[10:15, 12.03.2026] Ada:")),
+    ...[altered, altered].map((value) => () => upstream(value)),
+    ...[1, 2].map(() => () => upstream({ ...output, lines: [first, rest[1], rest[0]] })),
+    ...[1, 2].map(() => () => upstream({ ...output, lines: [first, rest[0]] })),
+  ]);
+  for (let i = 0; i < 2; i += 1) {
+    const response = await handle(post({ text }));
+    assert.deepEqual(((await response.json()) as typeof GOOD).lines, lines);
+  }
+  for (let i = 0; i < 3; i += 1) {
+    await assertError(await handle(post({ text })), 502, "GEMINI_BAD_OUTPUT");
+  }
+
   const sent = JSON.parse(JSON.parse(String(calls[0]!.init.body)).contents[0].parts[0].text);
   assert.equal(sent.text, text.replaceAll("\u200E", ""));
-  assert.equal(sent.emojis[0].before, "[10:15] A: Geçtim ");
+  assert.deepEqual(sent.lines, [0, 3, 4].map((line) => ({ line, text: "Geçtim 🎉" })));
+  assert.equal(sent.emojis[0].before, "[10:15, 12.03.2026] Ada: Geçtim ");
+});
+
+test("an emoji in the sender's name leaves the prefix as written", () => {
+  const text = "[10:15] Ada 🌸: Merhaba: nasılsın";
+  assert.deepEqual(emojiLines(text, parseOccurrences(text)), [
+    { line: 0, prefix: "[10:15] Ada 🌸:", body: "Merhaba: nasılsın" },
+  ]);
+});
+
+test("a gloss may have several sentences; many emoji ask for brief ones", async () => {
+  const gloss = "a".repeat(MAX_GLOSS_LENGTH);
+  const many = "🎉 ".repeat(31).trim();
+  const { handle, calls } = setup([
+    () => upstream({ ...GOOD, meanings: [one, { ...two, gloss }] }),
+    () => upstream({ ...GOOD, meanings: meaningsFor(31) }),
+  ]);
+  for (const text of [SENTENCE, many]) {
+    assert.equal((await handle(post({ text }))).status, 200);
+  }
+  const details = calls.map(
+    ({ init }) => JSON.parse(JSON.parse(String(init.body)).contents[0].parts[0].text).glossDetail,
+  );
+  assert.deepEqual(details, ["ayrıntılı", "kısa"]);
 });
 
 test("a MAX_TOKENS answer is an error, not a truncated translation", async () => {
@@ -318,9 +384,10 @@ test("a MAX_TOKENS answer is an error, not a truncated translation", async () =>
 });
 
 test("timeouts grow with the input and stay under the route limit", () => {
-  assert.deepEqual(translationTimeouts(400, 16), { attemptMs: 5_000, totalMs: 12_000 });
+  assert.deepEqual(translationTimeouts(400, 3), { attemptMs: 8_000, totalMs: 18_000 });
   const middle = translationTimeouts(4900, 40);
-  assert.ok(middle.attemptMs > 5_000 && middle.totalMs > 12_000);
+  assert.ok(middle.attemptMs > 8_000 && middle.totalMs > 18_000);
+  assert.ok(translationTimeouts(400, 31).totalMs >= translationTimeouts(400, 30).totalMs);
   const longest = translationTimeouts(5000, 100);
   assert.ok(longest.attemptMs < longest.totalMs && longest.totalMs < 60_000);
   assert.ok(middle.totalMs < longest.totalMs);
