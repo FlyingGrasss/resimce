@@ -2,8 +2,8 @@ import { parseOccurrences } from "@/lib/emoji";
 import { createGeminiHandler } from "@/lib/server/gemini";
 import { createMemoryRateLimiter } from "@/lib/server/rate-limit";
 
-/** Slightly above the handler's own 12 s deadline. */
-export const maxDuration = 15;
+/** Slightly above the handler's longest deadline of 55 s. */
+export const maxDuration = 60;
 
 const handle = createGeminiHandler({
   parseOccurrences,

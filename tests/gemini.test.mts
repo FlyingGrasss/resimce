@@ -3,10 +3,12 @@ import { test } from "node:test";
 import { parseOccurrences } from "../src/lib/emoji.ts";
 import {
   createGeminiHandler,
+  MAX_BODY_BYTES,
   type GeminiHandlerDeps,
   type GeminiLogEntry,
 } from "../src/lib/server/gemini.ts";
 import { createMemoryRateLimiter } from "../src/lib/server/rate-limit.ts";
+import { translationTimeouts } from "../src/lib/server/translation-limits.ts";
 
 const KEY = "test-secret-key-123";
 const SENTENCE = "Sınavı geçtim 🎉 çok mutluyum 😭";
@@ -21,11 +23,11 @@ const GOOD = {
   ],
 };
 
-const upstream = (output: unknown) =>
+const upstream = (output: unknown, finishReason = "STOP") =>
   Response.json({
     candidates: [
       {
-        finishReason: "STOP",
+        finishReason,
         content: {
           parts: [
             { text: typeof output === "string" ? output : JSON.stringify(output) },
@@ -242,15 +244,86 @@ test("an oversized streamed body without Content-Length is cut off", async () =>
   const body = new ReadableStream<Uint8Array>({
     pull(controller) {
       pulls += 1;
-      if (pulls > 100) controller.close();
+      if (pulls > 1000) controller.close();
       else controller.enqueue(new Uint8Array(1024).fill(32));
     },
   });
   const request = post("", { body, duplex: "half" } as RequestInit);
   assert.equal(request.headers.get("content-length"), null);
   await assertError(await handle(request), 413, "BODY_TOO_LARGE");
-  assert.ok(pulls < 10, `read ${pulls} chunks`);
+  assert.ok(pulls <= MAX_BODY_BYTES / 1024 + 3, `read ${pulls} chunks`);
   assert.equal(calls.length, 0);
+});
+
+const meaningsFor = (count: number) =>
+  Array.from({ length: count }, (_, ordinal) => ({ ...one, ordinal }));
+
+test("5000 code points pass, even with every character escaped", async () => {
+  const text = "𝒂".repeat(4999) + "🎉";
+  assert.equal([...text].length, 5000);
+  const escaped = JSON.stringify({ text }).replace(
+    /[\uD800-\uDFFF]/g,
+    (unit) => "\\u" + unit.charCodeAt(0).toString(16),
+  );
+  assert.ok(escaped.length > 59_000 && escaped.length <= MAX_BODY_BYTES);
+  const output = { plainText: "a".repeat(6000), meanings: meaningsFor(1) };
+  const { handle } = setup([() => upstream(output), () => upstream(output)]);
+  for (const body of [{ text }, escaped]) {
+    assert.equal((await handle(post(body))).status, 200);
+  }
+});
+
+test("a declared body over the cap is rejected", async () => {
+  const { handle, calls } = setup([]);
+  const body = JSON.stringify({ text: "a".repeat(MAX_BODY_BYTES) });
+  await assertError(await handle(post(body)), 413, "BODY_TOO_LARGE");
+  assert.equal(calls.length, 0);
+});
+
+test("100 emoji are listed with ordinals and need 100 meanings", async () => {
+  const output = { ...GOOD, meanings: meaningsFor(100) };
+  const short = { ...GOOD, meanings: meaningsFor(99) };
+  const { handle, calls } = setup([
+    () => upstream(output),
+    () => upstream(short),
+    () => upstream(short),
+  ]);
+  const text = "🎉 ".repeat(100);
+  const response = await handle(post({ text }));
+  assert.equal(((await response.json()) as typeof GOOD).meanings.length, 100);
+  const sent = JSON.parse(JSON.parse(String(calls[0]!.init.body)).contents[0].parts[0].text);
+  assert.equal(sent.emojiCount, 100);
+  assert.deepEqual(
+    sent.emojis.map((item: { ordinal: number }) => item.ordinal),
+    Array.from({ length: 100 }, (_, index) => index),
+  );
+  await assertError(await handle(post({ text })), 502, "GEMINI_BAD_OUTPUT");
+});
+
+test("line breaks survive and WhatsApp's hidden marks are not sent", async () => {
+  const text = "\u200E[10:15] A: Geçtim 🎉\n\n\u200E[10:16] B: Harika 😭";
+  const plainText = "[10:15] A: Geçtim, yaşasın\n\n[10:16] B: Harika, ağlıyorum";
+  const { handle, calls } = setup([() => upstream({ ...GOOD, plainText })]);
+  const response = await handle(post({ text }));
+  assert.equal(((await response.json()) as typeof GOOD).plainText, plainText);
+  const sent = JSON.parse(JSON.parse(String(calls[0]!.init.body)).contents[0].parts[0].text);
+  assert.equal(sent.text, text.replaceAll("\u200E", ""));
+  assert.equal(sent.emojis[0].before, "[10:15] A: Geçtim ");
+});
+
+test("a MAX_TOKENS answer is an error, not a truncated translation", async () => {
+  const { handle, calls } = setup([() => upstream(GOOD, "MAX_TOKENS")]);
+  await assertError(await handle(post({ text: SENTENCE })), 502, "GEMINI_TRUNCATED");
+  assert.equal(calls.length, 1);
+});
+
+test("timeouts grow with the input and stay under the route limit", () => {
+  assert.deepEqual(translationTimeouts(400, 16), { attemptMs: 5_000, totalMs: 12_000 });
+  const middle = translationTimeouts(4900, 40);
+  assert.ok(middle.attemptMs > 5_000 && middle.totalMs > 12_000);
+  const longest = translationTimeouts(5000, 100);
+  assert.ok(longest.attemptMs < longest.totalMs && longest.totalMs < 60_000);
+  assert.ok(middle.totalMs < longest.totalMs);
 });
 
 test("invalid requests are rejected before upstream", async () => {
@@ -259,8 +332,8 @@ test("invalid requests are rejected before upstream", async () => {
     [post("{"), 400, "INVALID_JSON"],
     [post({ text: 5 }), 400, "INVALID_TEXT"],
     [post({ text: "Emoji yok" }), 400, "NO_EMOJI"],
-    [post({ text: "a".repeat(400) + "🎉" }), 400, "TEXT_TOO_LONG"],
-    [post({ text: "🎉".repeat(17) }), 400, "TOO_MANY_EMOJI"],
+    [post({ text: "a".repeat(5000) + "🎉" }), 400, "TEXT_TOO_LONG"],
+    [post({ text: "🎉 ".repeat(101) }), 400, "TOO_MANY_EMOJI"],
     [
       post({ text: SENTENCE }, { headers: { "content-type": "text/plain" } }),
       415,

@@ -1,7 +1,8 @@
 import type { ApiError, TranslationResult } from "@/lib/contracts";
+import { translationTimeouts } from "@/lib/server/translation-limits";
 
-/** Longer than the server's own 12 s deadline, so its message arrives first. */
-const TIMEOUT_MS = 20_000;
+/** Added to the server's own deadline, so its message arrives first. */
+const EXTRA_TIMEOUT_MS = 8_000;
 
 export type GeminiOutcome =
   | { ok: true; result: TranslationResult }
@@ -33,14 +34,19 @@ function readRetryAfter(response: Response): number | null {
 /** Never throws. Callers must ignore the outcome after aborting `signal`. */
 export async function translateWithGemini(
   text: string,
+  emojiCount: number,
   signal: AbortSignal,
 ): Promise<GeminiOutcome> {
+  const { totalMs } = translationTimeouts([...text].length, emojiCount);
   try {
     const response = await fetch("/api/ceviri/gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+      signal: AbortSignal.any([
+        signal,
+        AbortSignal.timeout(totalMs + EXTRA_TIMEOUT_MS),
+      ]),
     });
     const body: unknown = await response.json().catch(() => null);
 

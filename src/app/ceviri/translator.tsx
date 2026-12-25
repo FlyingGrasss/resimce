@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Occurrence, TranslationResult } from "@/lib/contracts";
 import { parseOccurrences } from "@/lib/emoji";
+import { MAX_CODE_POINTS, MAX_EMOJI } from "@/lib/server/translation-limits";
 import { translateWithGemini } from "./gemini-client";
 import { ProjectModelPanel } from "./project-model-panel";
 import { ResultView } from "./result-view";
 
-/** Same limits as the API, which checks them again. */
-const MAX_CODE_POINTS = 400;
-const MAX_EMOJI = 16;
+const maxCharacters = MAX_CODE_POINTS.toLocaleString("tr-TR");
+/** Beyond this the translation can take long enough to need a notice. */
+const LONG_TEXT = 1_000;
 
 const examples = [
   "Sınavdan 95 aldım 🎉",
@@ -31,20 +32,20 @@ type GeminiState =
 
 const announcements: Record<GeminiState["status"], string> = {
   idle: "",
-  loading: "Gemini cümleyi çeviriyor.",
+  loading: "Gemini metni çeviriyor.",
   success: "Gemini çevirisi hazır.",
   error: "Gemini çevirisi alınamadı.",
 };
 
 function validate(text: string): string | null {
-  if (text.trim() === "") return "Çevrilecek bir cümle yazın.";
+  if (text.trim() === "") return "Çevrilecek bir metin yazın.";
   if ([...text].length > MAX_CODE_POINTS) {
-    return `Cümle en fazla ${MAX_CODE_POINTS} karakter olabilir.`;
+    return `Metin en fazla ${maxCharacters} karakter olabilir.`;
   }
   const emojiCount = parseOccurrences(text).length;
-  if (emojiCount === 0) return "Cümleye en az bir resimce ekleyin.";
+  if (emojiCount === 0) return "Metne en az bir resimce ekleyin.";
   if (emojiCount > MAX_EMOJI) {
-    return `Cümlede en fazla ${MAX_EMOJI} resimce olabilir.`;
+    return `Metinde en fazla ${MAX_EMOJI} resimce olabilir.`;
   }
   return null;
 }
@@ -86,8 +87,8 @@ export function Translator() {
     event.preventDefault();
     if (requestRef.current || cooldown > 0) return;
 
-    const sentence = text.trim();
-    const problem = validate(sentence);
+    const input = text.trim();
+    const problem = validate(input);
     setInputError(problem);
     if (problem) {
       inputRef.current?.focus();
@@ -96,10 +97,15 @@ export function Translator() {
 
     const controller = new AbortController();
     requestRef.current = controller;
-    setSubmittedText(sentence);
+    const occurrences = parseOccurrences(input);
+    setSubmittedText(input);
     setGemini({ status: "loading" });
 
-    const outcome = await translateWithGemini(sentence, controller.signal);
+    const outcome = await translateWithGemini(
+      input,
+      occurrences.length,
+      controller.signal,
+    );
     // Ignore a response that no longer belongs to the current request.
     if (requestRef.current !== controller) return;
     requestRef.current = null;
@@ -107,8 +113,8 @@ export function Translator() {
     if (outcome.ok) {
       setGemini({
         status: "success",
-        text: sentence,
-        occurrences: parseOccurrences(sentence),
+        text: input,
+        occurrences,
         result: outcome.result,
       });
     } else {
@@ -121,28 +127,29 @@ export function Translator() {
     <>
       <form onSubmit={submit} noValidate className="mt-10 max-w-reading">
         <label htmlFor="cumle" className="font-medium">
-          Resimceli cümle
+          Resimceli metin
         </label>
         <textarea
           ref={inputRef}
           id="cumle"
-          rows={3}
+          rows={8}
           required
           value={text}
           onChange={(event) => changeText(event.target.value)}
           aria-invalid={inputError !== null}
           aria-describedby="cumle-hata cumle-sinir cumle-gizlilik"
-          className="mt-2 block w-full rounded-field border border-border-strong bg-surface px-3 py-2 text-lg leading-8 aria-invalid:border-danger"
+          className="mt-2 block min-h-32 w-full resize-y rounded-field border border-border-strong bg-surface px-3 py-2 text-lg leading-8 aria-invalid:border-danger"
         />
         <p id="cumle-hata" className="mt-2 text-sm text-danger empty:hidden">
           {inputError}
         </p>
         <p id="cumle-sinir" className="mt-2 text-sm text-muted">
-          {length}/{MAX_CODE_POINTS} karakter, en fazla {MAX_EMOJI} resimce
+          {length.toLocaleString("tr-TR")}/{maxCharacters} karakter, en fazla {MAX_EMOJI} resimce
         </p>
         <p id="cumle-gizlilik" className="mt-3 text-sm leading-6">
-          Yazdığınız cümle çevrilmek üzere Google Gemini’ye gönderilir. Ad,
-          telefon numarası veya adres gibi kişisel bilgiler yazmayın.
+          Yazdığınız metin çevrilmek üzere Google Gemini’ye gönderilir. Ad,
+          telefon numarası veya adres gibi kişisel bilgiler yazmayın. Bir
+          sohbeti yapıştırıyorsanız önce adları ve telefon numaralarını silin.
         </p>
         <button
           type="submit"
@@ -203,11 +210,15 @@ export function Translator() {
           </h2>
           {gemini.status === "idle" && (
             <p className="mt-4 leading-7 text-muted">
-              Bir cümle gönderdiğinizde çevirisi burada görünecek.
+              Bir metin gönderdiğinizde çevirisi burada görünecek.
             </p>
           )}
           {gemini.status === "loading" && (
-            <p className="mt-4 leading-7 text-muted">Cümle çevriliyor…</p>
+            <p className="mt-4 leading-7 text-muted">
+              Metin çevriliyor…
+              {[...(submittedText ?? "")].length > LONG_TEXT &&
+                " Uzun metinlerde bu biraz sürebilir."}
+            </p>
           )}
           {gemini.status === "error" && (
             <p className="mt-4 leading-7 text-danger">{gemini.message}</p>

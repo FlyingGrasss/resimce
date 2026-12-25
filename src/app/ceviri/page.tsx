@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { Translator } from "./translator";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Çeviri",
   description:
-    "Resimce (emoji) içeren bir Türkçe cümleyi resimcesiz, düz Türkçeye çevirmeyi deneyin.",
-};
+    "Resimce (emoji) içeren bir metni veya sohbeti yapıştırın, aynı metni resimcesiz, düz Türkçeyle okuyun.",
+  path: "/ceviri",
+});
 
 export default function TranslationPage() {
   return (
@@ -15,8 +16,8 @@ export default function TranslationPage() {
           Çeviri
         </h1>
         <p className="mt-4 text-lg leading-8">
-          Resimce (emoji) içeren bir cümle yazın, aynı cümleyi resimcesiz
-          Türkçeyle okuyun.
+          Resimce (emoji) içeren bir metin yazın veya bir sohbeti yapıştırın,
+          aynı metni resimcesiz Türkçeyle okuyun.
         </p>
       </div>
       <Translator />

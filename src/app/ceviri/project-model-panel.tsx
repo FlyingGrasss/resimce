@@ -14,7 +14,7 @@ export function ProjectModelPanel({
       <p className="text-muted">
         {submittedText === null
           ? "Model hazır olduğunda çevirisi burada, Gemini’nin çevirisinin yanında yer alacak."
-          : "Bu nedenle yazdığınız cümle için gösterebileceğimiz bir çeviri yok."}
+          : "Bu nedenle yazdığınız metin için gösterebileceğimiz bir çeviri yok."}
       </p>
     </div>
   );
