@@ -135,16 +135,37 @@ export default function MethodPage() {
         </p>
       </Section>
 
+      <Section id="anket" title="Anket">
+        <p>
+          Lise öğrencileriyle yetişkinlerin resimceye bakışını karşılaştırmak
+          için bir anket yaptık. Ankete 462 öğrenci ile 142 öğretmen, veli ve
+          diğer yetişkin olmak üzere 604 kişi katıldı.
+        </p>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>
+            Resimce kullanım sıklığında öğrencilerle yetişkinler arasında
+            anlamlı bir fark bulamadık.
+          </li>
+          <li>
+            Resimcenin yazıyla ifade becerisini azaltabileceğini düşünenlerin
+            oranı yetişkinlerde %58,5, öğrencilerde %33,8’dir.
+          </li>
+          <li>
+            Katılımcıların %83,6’sı, yalnızca resimceyle oluşturulan bir öykünün
+            yazılı bir öykü kadar duygu ve düşünce aktaramayacağını düşünüyor.
+          </li>
+        </ul>
+        <p>
+          Katılımcılar resimceyi yazının yerini alan değil, yazıyı destekleyen
+          bir araç olarak görüyor.
+        </p>
+      </Section>
+
       <Section id="sinirlar" title="Sınırlar">
         <p>
-          Lise öğrencileriyle öğretmenlerin ve velilerin resimceleri aynı
-          biçimde anlayıp anlamadığını da merak ediyoruz. Ancak incelediğimiz
-          açık veriler bu grupları karşılaştırmıyor.
-        </p>
-        <p>
-          Bu sorunun yanıtı projenin kendi anketine bağlıdır. Anketin henüz bir
-          sonucu yoktur, bu nedenle gruplar arasında bir fark olduğunu veya
-          olmadığını söyleyemeyiz.
+          Anketi tek bir okulun çevresinde uyguladık. Anket katılımcıların
+          görüşlerini ölçer. Öğrencilerle yetişkinlerin belirli bir resimceyi
+          aynı biçimde anlayıp anlamadığını göstermez.
         </p>
         <p>
           Kullandığımız ve kullanmayı planladığımız kaynakları{" "}
