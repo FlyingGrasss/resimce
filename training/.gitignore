@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+# Everything below can contain raw dataset text.
+work/
+gold/*
+!gold/README.md

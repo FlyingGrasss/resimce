@@ -1,0 +1,89 @@
+{
+  "version": "senses-1",
+  "senses": [
+    {
+      "id": "sevgi",
+      "name": "Sevgi / beğeni",
+      "definition": "Bir kişiye, canlıya veya şeye sevgi, şefkat, hayranlık ya da özlem bildirir.",
+      "example": "Canım anneannem, seni çok özledim ❤️",
+      "boundary": "Bir iyiliğe karşılık veriliyorsa teşekkür; yalnızca bir fikre katılma varsa onay."
+    },
+    {
+      "id": "tesekkur",
+      "name": "Teşekkür",
+      "definition": "Yapılan bir iyiliğe, yardıma veya güzel söze karşı minnet bildirir.",
+      "example": "Notları paylaştığın için sağ ol 🙏",
+      "boundary": "İyilik henüz yapılmadıysa ve isteniyorsa rica/dua."
+    },
+    {
+      "id": "mizah",
+      "name": "Mizah / gülme",
+      "definition": "Yazan bir şeyi komik bulur, şaka yapar veya kendine güler; kimseyi küçümsemez.",
+      "example": "Çorabımı buzdolabında buldum 😂",
+      "boundary": "Gülme bir kişiyi, grubu veya fikri küçümsüyorsa alay."
+    },
+    {
+      "id": "alay",
+      "name": "Alay / iğneleme",
+      "definition": "Bir kişiyi, grubu, kurumu veya fikri küçümser; söylenenin tersi kastedilir ya da laf sokulur.",
+      "example": "Üç saat geç geldin, ne kadar da dakiksin 👏",
+      "boundary": "Hedef yoksa veya şaka dostçaysa mizah; açık kızgınlık varsa öfke."
+    },
+    {
+      "id": "uzuntu",
+      "name": "Üzüntü",
+      "definition": "Keder, hayal kırıklığı, pişmanlık, yorgunluk veya acı bildirir.",
+      "example": "Kedimiz dün gece kayboldu 😢",
+      "boundary": "Birini suçlayan kızgınlık varsa öfke; gülmekten ağlama varsa mizah."
+    },
+    {
+      "id": "ofke",
+      "name": "Öfke",
+      "definition": "Kızgınlık, isyan, tiksinti veya sert şikâyet bildirir.",
+      "example": "Yine aynı yerden su sızıyor, yeter artık 😡",
+      "boundary": "Kızgınlık ters anlamlı övgü veya gülmeyle örtülüyse alay."
+    },
+    {
+      "id": "onay",
+      "name": "Onay / destek",
+      "definition": "Bir fikre katılma, takdir, cesaret verme veya yanında olma bildirir.",
+      "example": "Çok doğru söyledin, aynen devam 👍",
+      "boundary": "Bir başarı, özel gün veya sevinç anlatılıyorsa sevinç/kutlama."
+    },
+    {
+      "id": "kutlama",
+      "name": "Sevinç / kutlama",
+      "definition": "Mutluluk, neşe, başarı veya özel gün sevinci ile iyi dilek bildirir.",
+      "example": "Doğum günün kutlu olsun 🎉",
+      "boundary": "Sevinç belirli birine duyulan sevgiyse sevgi; komiklik varsa mizah."
+    },
+    {
+      "id": "rica_dua",
+      "name": "Rica / dua",
+      "definition": "Birinden bir şey ister, yalvarır, dua eder veya bir şeyin olmasını umar.",
+      "example": "Ne olur yarın yağmur yağmasın 🙏",
+      "boundary": "İstek yerine gelmiş ve minnet bildiriliyorsa teşekkür."
+    },
+    {
+      "id": "saskinlik",
+      "name": "Şaşkınlık / merak",
+      "definition": "Beklenmeyen bir duruma şaşırma, inanamama, kararsızlık veya merak bildirir.",
+      "example": "Bu bina bir haftada mı bitti 😳",
+      "boundary": "Şaşırma yapmacıksa ve hedefi küçümsüyorsa alay."
+    },
+    {
+      "id": "nesne",
+      "name": "Nesne / düz anlam",
+      "definition": "Resimce çizdiği şeyin kendisini, bir yeri, takımı, ülkeyi, işareti veya yönü gösterir; duygu taşımaz.",
+      "example": "Yarın denize gidiyoruz 🏖️",
+      "boundary": "Resimce bir duyguyu mecazla anlatıyorsa o duygunun anlamı seçilir."
+    },
+    {
+      "id": "belirsiz",
+      "name": "Belirsiz",
+      "definition": "Metin anlamı seçmeye yetmez veya iki anlam eşit derecede olasıdır.",
+      "example": "tamam 🙃",
+      "boundary": "Bir anlam açıkça daha olasıysa belirsiz kullanılmaz."
+    }
+  ]
+}
