@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Yöntem",
   description:
-    "Resimce’nin sözlük verisi, planlanan modeli, puanları ve sınırları.",
-};
+    "Resimce (emoji) içeren cümleleri düz Türkçeye çevirme projesinin sözlük verisi, planlanan modeli, puanları ve sınırları.",
+  path: "/yontem",
+});
 
 function Section({
   id,

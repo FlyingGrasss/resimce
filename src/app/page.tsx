@@ -1,6 +1,33 @@
+import {
+  absoluteUrl,
+  pageMetadata,
+  serializeJsonLd,
+  siteDescription,
+  siteName,
+  siteTagline,
+} from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: siteTagline,
+  description: siteDescription,
+  path: "/",
+});
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: siteName,
+  url: absoluteUrl("/"),
+  inLanguage: "tr",
+};
+
 export default function HomePage() {
   return (
     <div className="max-w-reading">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
         Resimce (emoji) içeren cümleleri düz Türkçeye çevirmek
       </h1>

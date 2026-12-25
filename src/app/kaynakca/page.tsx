@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import sources from "@/content/sources.json";
 import type { SourceRecord } from "@/lib/contracts";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Kaynakça",
   description:
-    "Resimce’de kullanılan veriler, yararlanılan araştırmalar ve lisansları.",
-};
+    "Resimce (emoji) projesinde kullanılan veriler, yararlanılan araştırmalar ve lisansları.",
+  path: "/kaynakca",
+});
 
 /** The licence is left out of sources.json when it could not be verified. */
 type Source = Omit<SourceRecord, "licence"> & { licence?: string };

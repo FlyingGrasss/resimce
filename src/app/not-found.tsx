@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Sayfa bulunamadı" };
+export const metadata: Metadata = {
+  title: "Sayfa bulunamadı",
+  robots: { index: false },
+};
 
 export default function NotFound() {
   return (

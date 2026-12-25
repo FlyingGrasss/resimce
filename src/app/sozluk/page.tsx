@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import manifest from "@/generated/emoji-manifest.json";
+import { pageMetadata } from "@/lib/site";
 import { DictionaryBrowser } from "./dictionary-browser";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Türkçe Resimce Sözlüğü",
   description: "Her resimce (emoji) için Türkçe ad, anahtar sözcükler ve sekiz Türk dilindeki karşılıklar.",
-};
+  path: "/sozluk",
+});
 
 export default function DictionaryPage() {
   return (
