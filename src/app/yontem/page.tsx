@@ -64,7 +64,7 @@ export default function MethodPage() {
 
       <Section id="model" title="Projenin modeli">
         <p>
-          Çeviri sayfasında iki sistem yan yana çalışır: Google Gemini ve bizim
+          Çeviri bölümünde iki sistem yan yana çalışır: Google Gemini ve bizim
           eğittiğimiz model. Bizim modelimiz cümleyi yeniden yazmaz. Her
           resimcenin cümledeki anlamını sevgi, teşekkür, gülme, alay, üzüntü,
           öfke, onay, kutlama, rica, şaşkınlık ve düz anlam arasından seçer.

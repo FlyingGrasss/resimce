@@ -72,7 +72,7 @@ export default async function HomePage() {
       <div className="grid items-end gap-8 lg:grid-cols-[1fr_22rem] lg:gap-16">
         <div>
           <h1 className="text-balance text-4xl font-bold leading-tight tracking-tight sm:text-5xl sm:leading-tight">
-            Bu 😭 gülüyor mu, ağlıyor mu?
+            Bu 😭 gülüyor&nbsp;mu, ağlıyor&nbsp;mu?
           </h1>
           <p className="mt-4 max-w-reading text-lg leading-8">
             Resimcenin (emojinin) anlamı cümleye göre değişir. Mesajınızı
