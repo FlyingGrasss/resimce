@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 /** The public address. Change it here if the site moves to another domain. */
-export const siteUrl = "https://resimce.vercel.app";
+export const siteUrl = "https://resimce.balogrenci.org";
 export const siteName = "Resimce";
 export const siteTagline =
   "Resimce (emoji) içeren cümleleri düz Türkçeye çevirmek";
