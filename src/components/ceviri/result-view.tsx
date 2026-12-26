@@ -90,9 +90,9 @@ function PlainLines({
       <div key={line} className="mt-1">
         {prefix && <p className="text-sm leading-6 text-muted">{prefix}</p>}
         <p
-          className={
+          className={`w-fit max-w-full rounded-bubble rounded-br-sm bg-accent-soft px-4 py-2 ${
             text.length > LONG_TEXT ? "leading-7" : "text-xl leading-8"
-          }
+          }`}
         >
           {translations.get(line)}
         </p>

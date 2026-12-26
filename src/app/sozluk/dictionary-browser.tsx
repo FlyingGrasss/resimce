@@ -37,6 +37,12 @@ export function DictionaryBrowser() {
   const [openId, setOpenId] = useState<string | null>(null);
   const summaryRef = useRef<HTMLParagraphElement>(null);
 
+  // The home page links here with a search, e.g. /sozluk?ara=gülen
+  useEffect(() => {
+    const initial = new URLSearchParams(window.location.search).get("ara");
+    if (initial) setQuery(initial);
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
     fetch("/sozluk/veri", { signal: controller.signal })

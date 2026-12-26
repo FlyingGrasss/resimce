@@ -9,6 +9,8 @@
   --color-border-strong: #a1a1aa;
   --color-primary: #18181b;
   --color-primary-text: #ffffff;
+  --color-accent: #ffd43b;
+  --color-accent-soft: #fff3bf;
   --color-focus: #2563eb;
   --color-success: #15803d;
   --color-warning: #a16207;
@@ -16,6 +18,7 @@
 
   --radius-field: 0.5rem;
   --radius-container: 0.75rem;
+  --radius-bubble: 1.25rem;
 
   --container-page: 68rem;
   --container-reading: 44rem;

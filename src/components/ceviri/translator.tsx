@@ -14,7 +14,8 @@ const LONG_TEXT = 1_000;
 
 const examples = [
   "Sınavdan 95 aldım 🎉",
-  "Yarın denize gidiyoruz 🌊☀️",
+  "Yardımın için çok teşekkür ederim 🙏",
+  "Seni çok özledim 😭",
   "Otobüsü yine kaçırdım 🤦",
   "Bu akşam 🍕 yiyip 🎬 izleyelim mi?",
 ];
@@ -57,6 +58,7 @@ export function Translator() {
   const [gemini, setGemini] = useState<GeminiState>({ status: "idle" });
   const [cooldown, setCooldown] = useState(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   /** The request in flight. A ref, so a second submit sees it immediately. */
   const requestRef = useRef<AbortController | null>(null);
 
@@ -83,11 +85,15 @@ export function Translator() {
     setInputError(null);
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    void translate(text);
+  }
+
+  async function translate(raw: string) {
     if (requestRef.current || cooldown > 0) return;
 
-    const input = text.trim();
+    const input = raw.trim();
     const problem = validate(input);
     setInputError(problem);
     if (problem) {
@@ -100,6 +106,10 @@ export function Translator() {
     const occurrences = parseOccurrences(input);
     setSubmittedText(input);
     setGemini({ status: "loading" });
+    // The results render below the form, often under the fold on phones.
+    requestAnimationFrame(() =>
+      resultsRef.current?.scrollIntoView({ block: "start" }),
+    );
 
     const outcome = await translateWithGemini(
       input,
@@ -125,63 +135,79 @@ export function Translator() {
 
   return (
     <>
-      <form onSubmit={submit} noValidate className="mt-10 max-w-reading">
-        <label htmlFor="cumle" className="font-medium">
-          Resimceli metin
-        </label>
-        <textarea
-          ref={inputRef}
-          id="cumle"
-          rows={8}
-          required
-          value={text}
-          onChange={(event) => changeText(event.target.value)}
-          aria-invalid={inputError !== null}
-          aria-describedby="cumle-hata cumle-sinir cumle-gizlilik"
-          className="mt-2 block min-h-32 w-full resize-y rounded-field border border-border-strong bg-surface px-3 py-2 text-lg leading-8 aria-invalid:border-danger"
-        />
+      <form onSubmit={submit} noValidate>
+        <div
+          className={`rounded-bubble rounded-bl-sm border bg-surface p-4 sm:p-5 ${
+            inputError ? "border-danger" : "border-border-strong"
+          }`}
+        >
+          <label htmlFor="cumle" className="text-sm font-medium">
+            Resimceli metin
+          </label>
+          <textarea
+            ref={inputRef}
+            id="cumle"
+            rows={3}
+            required
+            value={text}
+            onChange={(event) => changeText(event.target.value)}
+            placeholder="Mesajınızı yazın veya yapıştırın"
+            aria-invalid={inputError !== null}
+            aria-describedby="cumle-hata cumle-sinir cumle-gizlilik"
+            className="mt-2 block min-h-24 w-full resize-y rounded-field bg-surface text-lg leading-8 placeholder:text-muted"
+          />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p id="cumle-sinir" className="text-sm text-muted">
+              {length.toLocaleString("tr-TR")}/{maxCharacters} karakter, en
+              fazla {MAX_EMOJI} resimce
+            </p>
+            <button
+              type="submit"
+              aria-disabled={blocked}
+              className="inline-flex h-11 items-center rounded-field bg-accent px-6 font-bold text-text hover:brightness-95 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+            >
+              {loading
+                ? "Çevriliyor…"
+                : cooldown > 0
+                  ? `${cooldown} saniye bekleyin`
+                  : "Çevir"}
+            </button>
+          </div>
+        </div>
         <p id="cumle-hata" className="mt-2 text-sm text-danger empty:hidden">
           {inputError}
         </p>
-        <p id="cumle-sinir" className="mt-2 text-sm text-muted">
-          {length.toLocaleString("tr-TR")}/{maxCharacters} karakter, en fazla {MAX_EMOJI} resimce
-        </p>
-        <p id="cumle-gizlilik" className="mt-3 text-sm leading-6">
-          Yazdığınız metin çevrilmek üzere Google’ın yapay zekâ hizmetine gönderilir. Ad,
-          telefon numarası veya adres gibi kişisel bilgiler yazmayın. Bir
-          sohbeti yapıştırıyorsanız önce adları ve telefon numaralarını silin.
-        </p>
-        <button
-          type="submit"
-          aria-disabled={blocked}
-          className="mt-4 inline-flex h-11 items-center rounded-field bg-primary px-5 font-medium text-primary-text aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
-        >
-          {loading
-            ? "Çevriliyor…"
-            : cooldown > 0
-              ? `${cooldown} saniye bekleyin`
-              : "Çevir"}
-        </button>
 
-        <h2 id="ornekler" className="mt-8 text-sm font-medium">
-          Örnek cümleler
+        <h2 id="ornekler" className="mt-5 text-sm font-medium">
+          Bir örneğe dokunup deneyin
         </h2>
         <ul aria-labelledby="ornekler" className="mt-2 flex flex-wrap gap-2">
           {examples.map((example) => (
             <li key={example}>
               <button
                 type="button"
+                aria-disabled={blocked}
                 onClick={() => {
+                  if (blocked) return;
                   changeText(example);
-                  inputRef.current?.focus();
+                  void translate(example);
                 }}
-                className="min-h-11 rounded-field border border-border px-3 py-2 text-left text-sm hover:bg-subtle"
+                className="min-h-11 rounded-bubble rounded-bl-sm bg-subtle px-4 py-2 text-left text-sm hover:bg-accent-soft aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
               >
                 {example}
               </button>
             </li>
           ))}
         </ul>
+        <p
+          id="cumle-gizlilik"
+          className="mt-5 max-w-reading text-sm leading-6 text-muted"
+        >
+          Yazdığınız metin çevrilmek üzere Google’ın yapay zekâ hizmetine
+          gönderilir. Ad, telefon numarası veya adres gibi kişisel bilgiler
+          yazmayın. Bir sohbeti yapıştırıyorsanız önce adları ve telefon
+          numaralarını silin.
+        </p>
       </form>
 
       <p role="status" className="sr-only">
@@ -189,7 +215,11 @@ export function Translator() {
         {gemini.status === "error" && ` ${gemini.message}`}
       </p>
 
-      <div className="mt-12 grid items-start gap-6 md:grid-cols-2">
+      {submittedText !== null && (
+      <div
+        ref={resultsRef}
+        className="mt-10 grid scroll-mt-4 items-start gap-6 lg:grid-cols-2"
+      >
         <section
           aria-labelledby="proje-modeli"
           className="min-w-0 rounded-container border border-border p-5 sm:p-6"
@@ -197,6 +227,10 @@ export function Translator() {
           <h2 id="proje-modeli" className="text-xl font-bold">
             Projenin modeli
           </h2>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Bizim eğittiğimiz model, her resimce için 11 anlamdan birini seçer
+            ve ayraç içinde gösterir. Cümleyi yeniden yazmaz.
+          </p>
           <ProjectModelPanel submittedText={submittedText} />
         </section>
 
@@ -208,11 +242,10 @@ export function Translator() {
           <h2 id="yapay-zeka" className="text-xl font-bold">
             Yapay zekâ yorumu
           </h2>
-          {gemini.status === "idle" && (
-            <p className="mt-4 leading-7 text-muted">
-              Bir metin gönderdiğinizde çevirisi burada görünecek.
-            </p>
-          )}
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Hazır bir yapay zekâ modeli, cümleyi resimcesiz olarak yeniden
+            yazar.
+          </p>
           {gemini.status === "loading" && (
             <p className="mt-4 leading-7 text-muted">
               Metin çevriliyor…
@@ -232,6 +265,7 @@ export function Translator() {
           )}
         </section>
       </div>
+      )}
     </>
   );
 }

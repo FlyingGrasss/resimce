@@ -5,9 +5,8 @@ import { usePathname } from "next/navigation";
 
 /** Add an entry only once its page exists. */
 const navItems: { href: string; label: string }[] = [
-  { href: "/", label: "Ana sayfa" },
+  { href: "/", label: "Çeviri" },
   { href: "/sozluk", label: "Sözlük" },
-  { href: "/ceviri", label: "Çeviri" },
   { href: "/yontem", label: "Yöntem" },
   { href: "/kaynakca", label: "Kaynakça" },
 ];
@@ -23,7 +22,9 @@ export function SiteHeader() {
     <header className="border-b border-border">
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 px-4 py-2 sm:px-6">
         <Link href="/" className="inline-flex h-11 items-center text-lg font-bold">
-          Resimce
+          <span className="rounded-bubble rounded-bl-sm bg-accent px-3 py-1 leading-6">
+            Resimce
+          </span>
         </Link>
         <nav aria-label="Ana menü">
           <ul className="flex flex-wrap gap-x-5">

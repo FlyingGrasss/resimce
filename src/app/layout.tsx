@@ -80,10 +80,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main
           id="icerik"
           tabIndex={-1}
-          className="mx-auto max-w-page px-4 py-16 outline-none sm:px-6 sm:py-24"
+          className="mx-auto max-w-page px-4 py-10 outline-none sm:px-6 sm:py-16"
         >
           {children}
         </main>
+        <footer className="border-t border-border">
+          <p className="mx-auto max-w-page px-4 py-8 text-sm leading-6 text-muted sm:px-6">
+            Resimce, TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri
+            Yarışması için hazırlanmış bir öğrenci projesidir.
+          </p>
+        </footer>
       </body>
     </html>
   );

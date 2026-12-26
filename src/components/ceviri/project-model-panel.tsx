@@ -30,13 +30,13 @@ function getModel(): Promise<ProjectModel> {
 export function ProjectModelPanel({
   submittedText,
 }: {
-  submittedText: string | null;
+  submittedText: string;
 }) {
   const [model, setModel] = useState<ProjectModel | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (submittedText === null || model) return;
+    if (model) return;
     let active = true;
     getModel().then(
       (loaded) => {
@@ -53,7 +53,7 @@ export function ProjectModelPanel({
 
   const output = useMemo(
     () =>
-      model && submittedText !== null
+      model
         ? {
             occurrences: parseOccurrences(submittedText),
             result: translateWithProjectModel(model, submittedText),
@@ -62,15 +62,6 @@ export function ProjectModelPanel({
     [model, submittedText],
   );
 
-  if (submittedText === null) {
-    return (
-      <p className="mt-4 leading-7 text-muted">
-        Bizim eğittiğimiz model, her resimcenin cümledeki anlamını 11 anlam
-        arasından seçer. Cümleyi yeniden yazmaz, seçtiği anlamı ayraç içinde
-        gösterir.
-      </p>
-    );
-  }
   if (output) {
     return (
       <ResultView

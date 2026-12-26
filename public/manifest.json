@@ -41,7 +41,7 @@
   "shortcuts": [
     {
       "name": "Çeviri",
-      "url": "/ceviri",
+      "url": "/",
       "description": "Resimceli bir metni düz Türkçeye çevirin"
     },
     {
