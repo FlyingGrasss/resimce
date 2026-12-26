@@ -143,8 +143,9 @@ export default function MethodPage() {
         </p>
         <ul className="list-disc space-y-2 pl-6">
           <li>
-            Resimce kullanım sıklığında öğrencilerle yetişkinler arasında
-            anlamlı bir fark bulamadık.
+            Resimceyi sık sık kullananların oranı öğrencilerde %29,6,
+            yetişkinlerde %38,7’dir. Yaş grubu ile kullanım sıklığı
+            arasındaki ilişki zayıftır (r = 0,09).
           </li>
           <li>
             Resimcenin yazıyla ifade becerisini azaltabileceğini düşünenlerin
