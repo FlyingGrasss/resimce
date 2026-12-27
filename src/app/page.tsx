@@ -194,10 +194,10 @@ export default async function HomePage() {
           </div>
           <div className="flex flex-col-reverse justify-end gap-2">
             <dt className="leading-7">
-              Büyük modelimizin, daha önce görmediği 879 örnekte yapay zekâ
+              Büyük modelimizin, daha önce görmediği 878 örnekte yapay zekâ
               etiketleriyle uyumu. Bu, doğruluk oranı değildir.
             </dt>
-            <dd className="text-4xl font-bold">%92,0</dd>
+            <dd className="text-4xl font-bold">%92,1</dd>
           </div>
         </dl>
         <p className="mt-6">

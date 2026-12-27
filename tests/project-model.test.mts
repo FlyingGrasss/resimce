@@ -9,9 +9,9 @@ import { linesToRead, translateWithPredictions, type Prediction } from "../src/l
 const file = (path: string) => readFile(new URL(path, import.meta.url));
 const json = async (path: string) => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
 
-const encoder = createEncoder((await json("../public/model/encoder-2.json")) as EncoderData);
+const encoder = createEncoder((await json("../public/model/encoder-3.json")) as EncoderData);
 ort.env.wasm.numThreads = 1;
-const session = await ort.InferenceSession.create(new Uint8Array(await file("../public/model/small-2.onnx")));
+const session = await ort.InferenceSession.create(new Uint8Array(await file("../public/model/small-3.onnx")));
 const parity: {
   tolerance: number;
   cases: { text: string; ordinal: number; ids: number[]; probabilities: number[] }[];
@@ -52,6 +52,8 @@ test("the browser model gives the same probabilities as the exported file in Pyt
 test("the small model reads the sentences that the old model got wrong", async () => {
   assert.equal((await read("Gülmekten öldüm 😭"))[0]!.sense, "mizah");
   assert.equal((await read("Yine geç kaldın, bravo 👏"))[0]!.sense, "alay");
+  assert.equal((await read("Tebrikler 👏"))[0]!.sense, "kutlama");
+  assert.equal((await read("asdfgh 🙃"))[0]!.sense, "belirsiz");
 });
 
 test("a chat gives one emoji-free line per emoji line and one meaning per emoji", async () => {

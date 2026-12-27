@@ -4,8 +4,8 @@ import { linesToRead, type Prediction } from "@/lib/project-model";
 export type ModelSize = "large" | "small";
 
 export const MODEL_VERSIONS: Record<ModelSize, string> = {
-  large: "resimce-2-buyuk",
-  small: "resimce-2-kucuk",
+  large: "resimce-3-buyuk",
+  small: "resimce-3-kucuk",
 };
 
 type Reader = (line: string) => Promise<Prediction[]>;
@@ -22,8 +22,8 @@ function smallModel(): Promise<Reader> {
   pending ??= (async () => {
     const [ort, data, weights] = await Promise.all([
       import("onnxruntime-web/wasm"),
-      download("/model/encoder-2.json").then((r) => r.json() as Promise<EncoderData>),
-      download("/model/small-2.onnx").then((r) => r.arrayBuffer()),
+      download("/model/encoder-3.json").then((r) => r.json() as Promise<EncoderData>),
+      download("/model/small-3.onnx").then((r) => r.arrayBuffer()),
     ]);
     ort.env.wasm.wasmPaths = "/ort/";
     ort.env.wasm.numThreads = 1; // More threads need cross-origin isolation headers.

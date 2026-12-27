@@ -3,7 +3,7 @@
 Given a Turkish text and one emoji in it, predicts one of the 12 senses in `LABELS.md`.
 
 Silver labels come from `gemma4:e4b` and `qwen3.5:9b` (both Apache 2.0) on a local Ollama, and only rows where the two
-agree are used (4,392 of 6,250). **All scores measure agreement with those machine labels, not accuracy.** Only `evaluate_gold.py`, on labels written by students, measures accuracy.
+agree are used (4,401 of 6,250). **All scores measure agreement with those machine labels, not accuracy.** Only `evaluate_gold.py`, on labels written by students, measures accuracy.
 
 ## Data
 
@@ -46,10 +46,28 @@ and a GPU. Without `--test` it uses the validation part. `--test` runs once.
 - Large: [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased) (MIT), run by `model-server/`.
 - Small: [ELECTRA-small](https://huggingface.co/dbmdz/electra-small-turkish-cased-discriminator) (MIT), taught by the mean
   of three BERTurk runs, run in the browser.
-- Training: 3,513 real rows and 5,453 synthetic or swapped rows whose intended sense `qwen3.5:9b` confirmed blind.
-  The small model also saw 1,725 real rows without an agreed label.
+- Training (version 3): 3,521 real rows and 6,548 synthetic, swapped or meaningless rows whose intended sense a second
+  model confirmed blind: `qwen3.5:9b`, or DeepSeek V4.1 Flash for the 600 meaningless texts and the written
+  congratulations. 2,807 rows were added again in capitals or without Turkish letters. The small model also saw 1,717
+  real rows without an agreed label.
 
-Test, 879 real rows, and 48 invented sentences from `contrast.tsv`:
+Test on 27 Dec 2026, run once for version 3. `contrast3.tsv` (110 sentences, also in capitals) and the 12 meaningless
+texts were written by an AI and never used for tuning. The 878 real rows were already the test rows of version 2.
+Version 2 was scored again on the same rows, with the new labels:
+
+| Shipped file | Agreement | Macro F1 | New sentences | In capitals | Meaningless | Old sentences (48) |
+|---|---|---|---|---|---|---|
+| Large, version 2 | 92.1% | 0.841 | 101 | 94 | 0 of 12 | 44 |
+| **Large, version 3** | **92.1%** | 0.836 | 106 | 98 | 12 of 12 | 45 |
+| Small, version 2 | 90.0% | 0.805 | 95 | 83 | 0 of 12 | 42 |
+| **Small, version 3** | **90.4%** | 0.807 | 105 | 99 | 12 of 12 | 44 |
+| Most common sense of the emoji | 81.8% | 0.641 | 70 | 70 | 0 of 12 | 28 |
+| TF-IDF and logistic regression | 86.9% | 0.739 | 79 | 79 | 0 of 12 | 34 |
+
+So the large model did not gain on real rows; the gain is in congratulations, capitals and meaningless texts. Three
+BERTurk seeds gave 91.8, 91.1 and 92.7%; seed 1 ships, as fixed before the test.
+
+Version 2, for the record, on its own 879 rows and the 48 sentences of `contrast.tsv`:
 
 | Method | Agreement | Macro F1 | Invented sentences |
 |---|---|---|---|

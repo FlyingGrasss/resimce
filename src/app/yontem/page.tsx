@@ -86,17 +86,28 @@ export default function MethodPage() {
         <p>
           Anlam etiketlerini açık lisanslı iki yapay zekâ modeli, Gemma 4 ve
           Qwen3.5, birbirinden bağımsız hazırladı. İkisi 6.250 örneğin
-          %70,3’ünde aynı anlamı seçti. Yalnızca bu 4.392 örneği kullandık. Az
+          %70,4’ünde aynı anlamı seçti. Yalnızca bu 4.401 örneği kullandık. Az
           rastlanan anlamlar için Gemma 4’e örnek cümleler yazdırdık, bazı
-          cümlelerde de resimceyi başka bir resimceyle değiştirdik. Bu ek
-          örneklerden Qwen3.5’in de aynı anlamı verdiği 5.453’ünü yalnızca
-          eğitimde kullandık.
+          cümlelerde de resimceyi başka bir resimceyle değiştirdik. Rastgele
+          harflerden oluşan anlamsız metinler de ekledik.
         </p>
         <p>
-          Modelleri, eğitimde görmedikleri 879 gerçek örnekte bir kez sınadık.
-          Büyük modelin seçimi örneklerin %92’sinde, küçük modelinki
-          %89,9’unda etiketle aynıydı. Cümleye bakmadan her resimceye en sık
-          anlamını veren basit yöntemde bu oran %81,7’dir.
+          Ek örneklerin çoğunu Qwen3.5, kutlama cümlelerinin bir bölümü ile
+          anlamsız metinleri DeepSeek denetledi. Verilmek istenen anlamı
+          onayladıkları 6.548 ek örneği yalnızca eğitimde kullandık. Büyük
+          harfle ve Türkçe harfler olmadan yazılan mesajları da tanısınlar diye
+          cümlelerin bir bölümünü bu biçimlerde yeniden yazdık.
+        </p>
+        <p>
+          Modelleri, eğitimde görmedikleri 878 gerçek örnekte sınadık. Büyük
+          modelin seçimi örneklerin %92,1’inde, küçük modelinki %90,4’ünde
+          etiketle aynıydı. Cümleye bakmadan her resimceye en sık anlamını veren
+          basit yöntemde bu oran %81,8’dir.
+        </p>
+        <p>
+          Yapay zekâya yazdırdığımız 110 yeni cümlede ise büyük model 106, küçük
+          model 105 kez beklenen anlamı seçti. Aynı cümleler büyük harfle
+          yazıldığında bu sayılar 98’e ve 99’a düştü.
         </p>
         <p>
           Bu oranlar, modellerin yapay zekâ etiketleriyle uyumunu gösterir,

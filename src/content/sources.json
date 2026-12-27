@@ -106,7 +106,18 @@
       "url": "https://huggingface.co/Qwen/Qwen3.5-9B",
       "version": "9B, Ollama üzerinden (Q4_K_M)",
       "licence": "Apache 2.0",
-      "usage": "Aynı cümleleri bağımsız olarak etiketledi, ek örnekleri denetledi."
+      "usage": "Aynı cümleleri bağımsız olarak etiketledi, ek örneklerin çoğunu denetledi."
+    },
+    {
+      "id": "deepseek-v4-1-flash",
+      "title": "DeepSeek V4.1 Flash",
+      "authors": [
+        "DeepSeek"
+      ],
+      "url": "https://www.deepseek.com/",
+      "version": "V4.1 Flash, OpenCode üzerinden (Aralık 2026)",
+      "licence": "Çevrim içi hizmet olarak kullanıldı",
+      "usage": "Yapay zekâyla yazılmış kutlama cümlelerini ve anlamsız metinleri denetledi. Gerçek mesaj gönderilmedi."
     },
     {
       "id": "berturk",
