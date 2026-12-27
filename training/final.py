@@ -60,6 +60,7 @@ def load(test):
     score = [rows[i] for i in score_at if rows[i]["id"] in silver]
     train = [r for r in pool if r["id"] in silver and r["group"] not in away]
     checked = {d["id"]: d["sense"] for d in c.read_jsonl(c.WORK / "synthetic_silver_qwen359b.jsonl")}
+    checked |= {d["id"]: d["sense"] for d in c.read_jsonl(c.WORK / "synthetic_silver_deepseek.jsonl")}
     extra = [r for r in c.read_jsonl(c.WORK / "synthetic.jsonl")
              if checked.get(r["id"]) == r["intended"] and r["group"] not in away]
     unlabelled = [r for r in pool if r["id"] not in silver and r["group"] not in away]

@@ -61,11 +61,12 @@ def pair(row, lower):
     return a, b
 
 
-def fit(name, rows, y, epochs, seed, watch=None, soft=None, rate=None):
+def fit(name, rows, y, epochs, seed, watch=None, soft=None, rate=None, squared=False):
     """Trains one encoder. `watch` gets the model after every epoch.
 
     `soft` holds the probabilities of a larger model for each row; the encoder then learns from
     both. A label of None means that only `soft` is used for that row.
+    `squared` replaces cross entropy by the squared error of the probabilities.
     """
     torch.manual_seed(seed)
     path, commit = ENCODERS[name]
@@ -87,6 +88,10 @@ def fit(name, rows, y, epochs, seed, watch=None, soft=None, rate=None):
                 logits = net(**x).logits
             here = target[at].cuda()
             loss = loss_of(logits.float(), here) if (here >= 0).any() else 0
+            if squared:
+                gap = logits.float().softmax(-1) - torch.nn.functional.one_hot(here, len(c.SENSE_IDS))
+                w = loss_of.weight[here]
+                loss = (w * gap.square().sum(-1)).sum() / w.sum()
             if soft is not None:
                 aim = torch.as_tensor(soft)[at].cuda().float()
                 loss = 0.5 * loss - (aim * logits.float().log_softmax(-1)).sum(-1).mean()
