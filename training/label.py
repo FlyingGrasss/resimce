@@ -24,6 +24,12 @@ import common as c  # noqa: E402
 HOST = "http://127.0.0.1:11434"
 MODEL = "gemma4:e4b"  # --model changes it; every model has its own output file.
 PROMPT_VERSION = "p3"
+# p3 took "Tebrikler" with a clapping emoji for approval. Texts with such words are asked again with one more rule (p4).
+WISH = re.compile(r"tebrik|kutlu|kutla|hayırlı olsun|hayırlı uğurlu|nice yıl|nice sene|nice mutlu|doğum gün|iyi ki doğ|mutlu yıl")
+WISH_RULE = (
+    "- Birine içtenlikle tebrik, kutlama veya iyi dilek söyleniyorsa resimce 👏 olsa da kutlama. "
+    "Övgü kötü bir davranış içinse alay. Yalnızca yapılan işin iyi olduğu söyleniyorsa onay.\n"
+)
 
 SYSTEM = (
     "Türkçe metinlerde ⟦ ⟧ içine alınmış resimcenin (emojinin) o cümledeki anlamını seçersin.\n"
@@ -72,12 +78,22 @@ def model_digest(wait):
         time.sleep(60)
 
 
+def is_wish(row):
+    return bool(WISH.search(row["marked"].replace("I", "ı").replace("İ", "i").lower()))
+
+
+def version(row):
+    return "p4" if is_wish(row) else PROMPT_VERSION
+
+
 def ask(row):
+    end = "\nYalnızca bir anlam"
+    system = SYSTEM.replace(end, WISH_RULE + end) if is_wish(row) else SYSTEM
     reply = call("/api/chat", {
         "model": MODEL, "stream": False, "think": False, "format": SCHEMA, "keep_alive": "30m",
         "options": {"temperature": 0, "seed": 7, "num_ctx": 4096, "num_predict": 40},
         "messages": [
-            {"role": "system", "content": SYSTEM},
+            {"role": "system", "content": system},
             {"role": "user", "content": f"Metin: {row['marked']}\nResimce: {row['glyph']}"},
         ],
     })
@@ -120,7 +136,8 @@ def main():
     target += "_" + re.sub(r"\W+", "", args.model)
     rows = c.read_jsonl(c.WORK / f"{source}.jsonl")
     out = c.WORK / f"{target}.jsonl"
-    done = {d["id"]: d for d in c.read_jsonl(out) if d["prompt"] == PROMPT_VERSION}
+    asked = {r["id"]: version(r) for r in rows}
+    done = {d["id"]: d for d in c.read_jsonl(out) if d["prompt"] == asked.get(d["id"])}
     if args.report:
         return report(list(done.values()), len(rows))
 
@@ -153,7 +170,7 @@ def main():
                 time.sleep(min(60, 5 * failures))
                 continue  # Not saved, so the next run tries it again.
             record = {"id": row["id"], "sense": sense, "seconds": round(time.perf_counter() - started, 3),
-                      "model": MODEL, "digest": digest, "prompt": PROMPT_VERSION}
+                      "model": MODEL, "digest": digest, "prompt": asked[row["id"]]}
             f.write(json.dumps(record) + "\n")
             f.flush()
             done[row["id"]] = record

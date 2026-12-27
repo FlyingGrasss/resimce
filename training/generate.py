@@ -58,6 +58,8 @@ FOCUS = {
     ("👏", "alay"): "Yazan kötü bir davranışı veya sonucu över gibi yapıyor. Neyin kötü olduğu cümlede açıkça geçsin.",
     ("👏", "onay"): "Yazan gerçekten başarılı bir işi içtenlikle övüyor. Neyin iyi yapıldığı cümlede geçsin.",
     ("😂", "alay"): "Yazan karşısındaki kişinin söylediğiyle dalga geçiyor ve ona inanmıyor. Bu, sözcüklerden belli olsun.",
+    ("👏", "kutlama"): "Yazan birini içtenlikle tebrik ediyor. Tebrikler, tebrik ederim veya hayırlı olsun gibi bir söz geçsin; bazı mesajlar iki üç sözcük olsun.",
+    ("🌹", "nesne"): "Yazan çiçeğin kendisinden söz ediyor; bahçe, saksı, satış veya bakım gibi. Kimseye sevgi bildirmesin.",
 }
 FOCUS_ROUNDS = 40
 
@@ -91,6 +93,11 @@ def near(a, b):
     return len(a & b) >= 0.6 * len(a | b)
 
 
+def held_out():
+    files = ("contrast.tsv", "contrast2.tsv", "contrast3.tsv")
+    return [grams(line.split("\t")[1]) for f in files for line in (c.ROOT / f).read_text(encoding="utf-8").splitlines()[1:]]
+
+
 def main():
     c.utf8_output()
     parser = argparse.ArgumentParser()
@@ -119,7 +126,7 @@ def main():
                 print(f"{i}/{len(jobs)}  {time.time() - started:.0f} s", flush=True)
 
     # The hand-written check sentences must not leak into training.
-    held = [grams(line.split("\t")[1]) for line in (c.ROOT / "contrast.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+    held = held_out()
     drop, texts, kept = Counter(), [], {}
     for d in c.read_jsonl(raw):
         for text in d["texts"]:

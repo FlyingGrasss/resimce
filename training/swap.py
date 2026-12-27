@@ -16,7 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as c  # noqa: E402
-from generate import USES, grams, near  # noqa: E402
+import nonsense  # noqa: E402
+from generate import USES, grams, held_out, near  # noqa: E402
 
 
 LAUGH = re.compile(r"\b(?:[ah]*haha\w*|komik\w*|gül(?:dü|üyo|mek|erek|me kriz)\w*|kahkaha\w*|şaka\w*|[sjdkghfşa]{7,})\b")
@@ -28,7 +29,7 @@ def main():
     parser.add_argument("--each", type=int, default=60, help="copies per emoji and sense")
     each = parser.parse_args().each
     silver = {d["id"]: d["sense"] for d in c.read_jsonl(c.WORK / "silver.jsonl")}
-    held = [grams(line.split("\t")[1]) for line in (c.ROOT / "contrast.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+    held = held_out()
     source = defaultdict(list)
     for r in c.read_jsonl(c.WORK / "pool.jsonl"):
         words = c.tokens(r["before"] + " " + r["after"])
@@ -70,7 +71,7 @@ def main():
                                     "intended": sense})
     c.write_jsonl(c.WORK / "swapped.jsonl", rows)
     written = c.read_jsonl(c.WORK / "written.jsonl")
-    c.write_jsonl(c.WORK / "synthetic.jsonl", written + rows)
+    c.write_jsonl(c.WORK / "synthetic.jsonl", written + rows + nonsense.rows())
     print("sources", {s: len(v) for s, v in source.items()})
     print("rows", len(rows), dict(Counter(r["intended"] for r in rows)))
 
