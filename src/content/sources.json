@@ -87,15 +87,48 @@
       "usage": "İçindeki resimceli Türkçe cümlelerle modelimizi eğittik. Cümleleri yayımlamıyoruz."
     },
     {
-      "id": "qwen3-8b",
-      "title": "Qwen3-8B",
+      "id": "gemma-4",
+      "title": "Gemma 4 E4B",
+      "authors": [
+        "Google"
+      ],
+      "url": "https://huggingface.co/google/gemma-4-E4B-it",
+      "version": "E4B, Ollama üzerinden (Q4_K_M)",
+      "licence": "Apache 2.0",
+      "usage": "Eğitim cümlelerindeki resimcelerin anlam etiketlerini hazırladı, az rastlanan anlamlar için örnek cümle yazdı."
+    },
+    {
+      "id": "qwen3-5-9b",
+      "title": "Qwen3.5-9B",
       "authors": [
         "Qwen Team, Alibaba Cloud"
       ],
-      "url": "https://huggingface.co/Qwen/Qwen3-8B",
-      "version": "8B, Ollama üzerinden (Q4_K_M)",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+      "version": "9B, Ollama üzerinden (Q4_K_M)",
       "licence": "Apache 2.0",
-      "usage": "Eğitim cümlelerindeki resimcelerin anlam etiketlerini hazırladı."
+      "usage": "Aynı cümleleri bağımsız olarak etiketledi, ek örnekleri denetledi."
+    },
+    {
+      "id": "berturk",
+      "title": "BERTurk",
+      "authors": [
+        "Stefan Schweter"
+      ],
+      "url": "https://doi.org/10.5281/zenodo.3770924",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "usage": "Büyük modelimizi bunun üzerine eğittik."
+    },
+    {
+      "id": "electra-small-turkish",
+      "title": "Turkish ELECTRA small",
+      "authors": [
+        "dbmdz (Bavyera Eyalet Kütüphanesi)"
+      ],
+      "url": "https://huggingface.co/dbmdz/electra-small-turkish-cased-discriminator",
+      "version": "6e02491",
+      "licence": "MIT",
+      "usage": "Küçük modelimizi bunun üzerine eğittik."
     }
   ],
   "research": [

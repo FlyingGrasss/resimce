@@ -62,33 +62,48 @@ export default function MethodPage() {
         </p>
       </Section>
 
-      <Section id="model" title="Projenin modeli">
+      <Section id="model" title="Projenin modelleri">
         <p>
-          Çeviri bölümünde iki sistem yan yana çalışır: Google Gemini ve bizim
-          eğittiğimiz model. Bizim modelimiz cümleyi yeniden yazmaz. Her
-          resimcenin cümledeki anlamını sevgi, teşekkür, gülme, alay, üzüntü,
-          öfke, onay, kutlama, rica, şaşkınlık ve düz anlam arasından seçer.
-          Emin olamadığında anlamı belirsiz bırakır. Model tarayıcıda çalışır,
-          yazılan metni bir yere göndermez.
+          Çeviri bölümünde Google Gemini’nin yanında bizim eğittiğimiz iki model
+          çalışır. Bizim modellerimiz cümleyi yeniden yazmaz. Her resimcenin
+          cümledeki anlamını sevgi, teşekkür, gülme, alay, üzüntü, öfke, onay,
+          kutlama, rica, şaşkınlık ve düz anlam arasından seçer. Emin
+          olamadıklarında anlamı belirsiz bırakırlar.
         </p>
         <p>
-          Modelde iki yöntemi birlikte kullandık. TF-IDF, bir cümledeki
-          sözcüklere ne kadar ayırt edici olduklarına göre ağırlık verir.
-          Lojistik regresyon ise bu ağırlıklara ve resimcenin kendisine bakarak
-          olası anlamlar arasından seçim yapar.
+          Büyük model bizim sunucumuzda çalışır. Seçildiğinde yazılan metin bu
+          sunucuya gider, ama orada kaydedilmez. Küçük model tarayıcıda çalışır
+          ve metni bir yere göndermez. Büyük model yanıt vermezse sonucu küçük
+          model verir, sayfa da bunu belirtir.
         </p>
         <p>
-          Eğitimde resimce içeren 6.250 Türkçe örnek kullandık. Örneklerin
-          anlam etiketlerini açık lisanslı Qwen3 8B yapay zekâ modeli hazırladı.
-          Modelimizi, eğitimde görmediği 1.250 örnekte sınadık. Seçimleri
-          örneklerin %71,4’ünde bu etiketlerle aynıydı. Cümleye bakmadan her
-          resimceye en sık anlamını veren basit yöntemde bu oran %67,8’dir.
+          Büyük model için Türkçe metinlerle önceden eğitilmiş BERTurk’ü, küçük
+          model için aynı yöntemin daha küçük bir örneği olan Türkçe ELECTRA’yı
+          kullandık. İki modeli de resimceli Türkçe cümlelerle bu iş için
+          eğittik. Küçük model, eğitimde büyük modelin yanıtlarından da
+          yararlandı.
         </p>
         <p>
-          Bu oran, modelin yapay zekâ etiketleriyle uyumunu gösterir.
-          Etiketlerin kendisi de hatalı olabileceği için doğruluk oranı olarak
-          okunmamalıdır. Model gülme ve üzüntüyü iyi, alay, kutlama ve ricayı
-          zayıf ayırt etmektedir.
+          Anlam etiketlerini açık lisanslı iki yapay zekâ modeli, Gemma 4 ve
+          Qwen3.5, birbirinden bağımsız hazırladı. İkisi 6.250 örneğin
+          %70,3’ünde aynı anlamı seçti. Yalnızca bu 4.392 örneği kullandık. Az
+          rastlanan anlamlar için Gemma 4’e örnek cümleler yazdırdık, bazı
+          cümlelerde de resimceyi başka bir resimceyle değiştirdik. Bu ek
+          örneklerden Qwen3.5’in de aynı anlamı verdiği 5.453’ünü yalnızca
+          eğitimde kullandık.
+        </p>
+        <p>
+          Modelleri, eğitimde görmedikleri 879 gerçek örnekte bir kez sınadık.
+          Büyük modelin seçimi örneklerin %92,0’sinde, küçük modelinki
+          %89,9’unda etiketle aynıydı. Cümleye bakmadan her resimceye en sık
+          anlamını veren basit yöntemde bu oran %81,7’dir.
+        </p>
+        <p>
+          Bu oranlar, modellerin yapay zekâ etiketleriyle uyumunu gösterir,
+          doğruluk oranı olarak okunmamalıdır. Sınama yalnızca iki yapay zekânın
+          anlaştığı örneklerle yapıldığı için anlamı tartışmalı cümleler bu
+          oranların dışındadır. Modeller gülme, sevgi ve şaşkınlığı iyi, alay ve
+          öfkeyi daha zayıf ayırt etmektedir.
         </p>
       </Section>
 

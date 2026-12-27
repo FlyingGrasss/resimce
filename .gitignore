@@ -12,3 +12,7 @@ data/raw/
 __pycache__/
 outputs/
 test-results/
+
+# Copied from node_modules at build time.
+/public/ort/
+/model-server/model/

@@ -204,8 +204,9 @@ export function Translator() {
           className="mt-5 max-w-reading text-sm leading-6 text-muted"
         >
           Yazdığınız metin çevrilmek üzere Google’ın yapay zekâ hizmetine
-          gönderilir. Ad, telefon numarası veya adres gibi kişisel bilgiler
-          yazmayın. Bir sohbeti yapıştırıyorsanız önce adları ve telefon
+          gönderilir. Büyük model seçiliyken metin bizim sunucumuza da gider,
+          orada kaydedilmez. Ad, telefon numarası veya adres gibi kişisel
+          bilgiler yazmayın. Bir sohbeti yapıştırıyorsanız önce adları ve telefon
           numaralarını silin.
         </p>
       </form>
@@ -225,11 +226,11 @@ export function Translator() {
           className="min-w-0 rounded-container border border-border p-5 sm:p-6"
         >
           <h2 id="proje-modeli" className="text-xl font-bold">
-            Projenin modeli
+            Projenin modelleri
           </h2>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Bizim eğittiğimiz model, her resimce için 11 anlamdan birini seçer
-            ve ayraç içinde gösterir. Cümleyi yeniden yazmaz.
+            Bizim eğittiğimiz modeller, her resimce için 11 anlamdan birini
+            seçer ve ayraç içinde gösterir. Cümleyi yeniden yazmaz.
           </p>
           <ProjectModelPanel submittedText={submittedText} />
         </section>

@@ -2,7 +2,7 @@
 
 Resimce (emoji) içeren Türkçe cümleleri resimcesiz, düz Türkçeye çevirmeyi amaçlayan TÜBİTAK 2204-A lise projesinin sitesi.
 
-Proje geliştirme aşamasındadır. Sözlük, yapay zekâ çevirisi, Yöntem ve Kaynakça sayfaları hazırdır. Projenin kendi modeli (TF-IDF ve lojistik regresyon) tarayıcıda çalışır; eğitimde görmediği 1.250 örnekte yapay zekâ etiketleriyle uyumu %71,4’tür.
+Proje geliştirme aşamasındadır. Sözlük, yapay zekâ çevirisi, Yöntem ve Kaynakça sayfaları hazırdır. Projenin iki modeli vardır: büyük model (BERTurk) `model-server/` ile ev sunucusunda, küçük model (ELECTRA) tarayıcıda çalışır. Eğitimde görmedikleri 879 örnekte yapay zekâ etiketleriyle uyumları %92,0 ve %89,9’dur.
 
 ## Kurulum
 
