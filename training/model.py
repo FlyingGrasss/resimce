@@ -20,7 +20,7 @@ BLOCKS = {
     "emoji": (c.emoji_features, 3, 2000),
 }
 C_VALUES = (0.5, 1.0, 2.0)
-# Chosen with cross-validation inside the training part. export.py folds it into the weights.
+# Chosen with cross-validation inside the training part.
 EMOJI_SCALE = 2.0
 
 

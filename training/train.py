@@ -15,7 +15,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score  # noqa: 
 from sklearn.model_selection import StratifiedGroupKFold  # noqa: E402
 
 WARNING = (
-    "WARNING: labels come from a language model (qwen3:8b). These scores measure agreement with "
+    "WARNING: labels come from language models. These scores measure agreement with "
     "machine labels, NOT accuracy. Only evaluate_gold.py, on hand labels, measures accuracy."
 )
 MIN_GROUPS_PER_CLASS = 25

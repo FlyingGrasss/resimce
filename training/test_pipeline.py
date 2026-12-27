@@ -60,8 +60,6 @@ def main():
         for command in (
             [*py, here / "train.py", "--pool", tmp / "pool.jsonl", "--silver", tmp / "silver.jsonl", "--out", tmp / "m"],
             [*py, here / "evaluate_gold.py", tmp / "sheet.csv", "--rows", tmp / "gold.jsonl", "--model", tmp / "m"],
-            [*py, here / "export.py", "--model", tmp / "m"],
-            ["node", here / "infer.mjs", tmp / "m"],
         ):
             done = subprocess.run(list(map(str, command)), capture_output=True, encoding="utf-8")
             assert done.returncode == 0, done.stdout + done.stderr

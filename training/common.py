@@ -37,7 +37,7 @@ def normalise(text):
 
 
 def tokens(text):
-    """Turkish-aware tokens. infer.mjs repeats these steps exactly."""
+    """Turkish-aware tokens."""
     text = unicodedata.normalize("NFC", text)
     text = MENTION.sub(" ", URL.sub(" ", EMAIL.sub(" ", text)))
     text = text.replace("İ", "i").replace("I", "ı").lower()

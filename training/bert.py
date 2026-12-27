@@ -61,19 +61,23 @@ def pair(row, lower):
     return a, b
 
 
-def fit(name, rows, y, epochs, seed, watch=None):
-    """Trains one encoder. `watch` gets the model after every epoch."""
+def fit(name, rows, y, epochs, seed, watch=None, soft=None, rate=None):
+    """Trains one encoder. `watch` gets the model after every epoch.
+
+    `soft` holds the probabilities of a larger model for each row; the encoder then learns from
+    both. A label of None means that only `soft` is used for that row.
+    """
     torch.manual_seed(seed)
     path, commit = ENCODERS[name]
     tok = AutoTokenizer.from_pretrained(path, revision=commit)
     net = AutoModelForSequenceClassification.from_pretrained(path, revision=commit, num_labels=len(c.SENSE_IDS)).cuda()
     lower = name == "bertweet"
-    target = torch.tensor([c.SENSE_IDS.index(v) for v in y])
-    counts = np.bincount(target.numpy(), minlength=len(c.SENSE_IDS)).clip(1)
+    target = torch.tensor([-100 if v is None else c.SENSE_IDS.index(v) for v in y])
+    counts = np.bincount(target[target >= 0].numpy(), minlength=len(c.SENSE_IDS)).clip(1)
     weight = torch.tensor(np.sqrt(counts.max() / counts), dtype=torch.float32)
     loss_of = torch.nn.CrossEntropyLoss(weight=(weight / weight.mean()).cuda(), label_smoothing=0.1)
     steps = epochs * -(-len(rows) // BATCH)
-    optimiser = torch.optim.AdamW(net.parameters(), lr=RATE, weight_decay=0.01)
+    optimiser = torch.optim.AdamW(net.parameters(), lr=rate or RATE, weight_decay=0.01)
     schedule = get_linear_schedule_with_warmup(optimiser, steps // 10, steps)
     for epoch in range(epochs):
         net.train()
@@ -81,7 +85,11 @@ def fit(name, rows, y, epochs, seed, watch=None):
             x = encode(tok, [rows[i] for i in at], lower)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 logits = net(**x).logits
-            loss = loss_of(logits.float(), target[at].cuda())
+            here = target[at].cuda()
+            loss = loss_of(logits.float(), here) if (here >= 0).any() else 0
+            if soft is not None:
+                aim = torch.as_tensor(soft)[at].cuda().float()
+                loss = 0.5 * loss - (aim * logits.float().log_softmax(-1)).sum(-1).mean()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
             optimiser.step()
@@ -89,7 +97,9 @@ def fit(name, rows, y, epochs, seed, watch=None):
             optimiser.zero_grad()
         if watch:
             watch(epoch + 1, lambda r: probabilities(net, tok, r, lower))
-    return lambda r: probabilities(net, tok, r, lower)
+    predict = lambda r: probabilities(net, tok, r, lower)  # noqa: E731
+    predict.net = net
+    return predict
 
 
 def encode(tok, rows, lower):

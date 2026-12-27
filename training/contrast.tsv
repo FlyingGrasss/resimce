@@ -1,0 +1,77 @@
+set	text	expected
+dev	Seni çok özledim 😭	uzuntu,sevgi
+dev	Gülmekten öldüm 😭	mizah
+dev	Bu videoya çok güldüm 😭	mizah
+dev	Köpeğimiz dün öldü 😭	uzuntu
+dev	Hoca kendi adını yanlış yazdı ya 😭	mizah
+dev	Yine geç kaldın, bravo 👏	alay
+dev	Birinci olmuşsun, helal 👏	kutlama,onay
+dev	Aferin, telefonu yine evde unuttun 👏	alay
+dev	Çok güzel anlattın 👏	onay
+dev	Notları bana da atar mısın 🙏	rica_dua
+dev	Yardımın için sağ ol 🙏	tesekkur
+dev	Allah'ım ne olur sınav iyi geçsin 🙏	rica_dua
+dev	Hediyen için çok teşekkürler 🙏	tesekkur
+dev	Tabii canım, kesin öyledir 🙃	alay
+dev	Harika, yine elektrikler gitti 🙃	alay,ofke
+dev	Ormanda yangın çıktı 🔥	nesne
+dev	Bu şarkı efsane 🔥	sevgi,onay
+dev	Şakana öldüm 💀	mizah
+dev	Dedem dün gece vefat etti 💔	uzuntu
+dev	Seni çok seviyorum ❤️	sevgi
+dev	Tamam, yarın görüşürüz 👍	onay
+dev	Sen anlat ben dinliyorum, çok biliyorsun 😂	alay
+dev	Kedi klavyenin üstünde uyumuş 😂	mizah
+dev	Doğum günün kutlu olsun 🎉	kutlama
+dev	Üç saattir bekliyorum, nerede kaldınız 😡	ofke
+dev	Nasıl yani, bir günde mi bitirdin 😳	saskinlik
+dev	Kahve içelim mi ☕	nesne
+dev	Yarın denize gidiyoruz 🌊	nesne
+test	Dedemi kaybettik 😭	uzuntu
+test	Sınavdan kaldım 😭	uzuntu
+test	Kahkahadan karnım ağrıdı 😭	mizah
+test	Adam kapıya çarpıp özür diledi 😭	mizah
+test	Fıkra o kadar komik ki yerlere yattım 😭	mizah
+test	Otobüste uyuyakalıp son durakta uyandım, rezil oldum 😭	mizah,uzuntu
+test	Üniversiteyi kazandım, inanamıyorum 😭	kutlama,saskinlik
+test	Yavru kedi o kadar tatlı ki 😭	sevgi
+test	Sunumun harikaydı 👏	onay
+test	Takımımız şampiyon oldu 👏	kutlama,onay
+test	Bravo, bardağı yine kırdın 👏	alay
+test	Söz verip gelmedin, tebrikler 👏	alay
+test	Çok zekisin, anahtarı içeride bırakıp kapıyı kapattın 👏	alay
+test	Emeği geçen herkese teşekkürler 👏	tesekkur
+test	Lütfen beni de listeye ekleyin 🙏	rica_dua
+test	Kapıyı açabilir misin 🙏	rica_dua
+test	İnşallah babam bir an önce iyileşir 🙏	rica_dua
+test	Beni eve bıraktığın için sağ ol 🙏	tesekkur
+test	Çok yardımcı oldun, minnettarım 🙏	tesekkur
+test	Ne güzel, pazar günü de çalışıyoruz 🙃	alay,ofke
+test	Süper, telefonum yine bozuldu 🙃	alay,ofke,uzuntu
+test	Evet evet, sen hep haklısın 🙃	alay
+test	Sobayı yaktık, ev ısındı 🔥	nesne
+test	Mutfakta küçük bir yangın çıktı 🔥	nesne
+test	Bu elbise sana çok yakışmış 🔥	sevgi,onay
+test	Yeni albüm müthiş olmuş 🔥	sevgi,onay
+test	Hocanın taklidini yaptı, gülmekten bittim 💀	mizah
+test	Müzede gerçek bir kafatası gördük 💀	nesne
+test	Çocuk öğretmene anne dedi 😂	mizah
+test	Pantolonu ters giymişim bütün gün 😂	mizah
+test	Bu kafayla mı sınavı geçeceksin 😂	alay
+test	Güldürme beni, sen mi yapacaksın 😂	alay
+test	Çok doğru söyledin 👍	onay
+test	Aynen, planı böyle yapalım 👍	onay
+test	Canım annem, iyi ki varsın ❤️	sevgi,tesekkur
+test	Sizi çok özledik 🥺	uzuntu,sevgi
+test	Ne olur bir kere daha izin ver 🥺	rica_dua
+test	Mezun oldum sonunda 🎉	kutlama
+test	Yeni yılınız kutlu olsun 🎉	kutlama
+test	Yine aynı hatayı yaptılar, yeter artık 😡	ofke
+test	Paramı geri vermiyorlar 😤	ofke
+test	Bu kadar ucuz olması mümkün mü 😳	saskinlik
+test	Bu saatte kim arıyor acaba 🤔	saskinlik
+test	Akşama pizza söyledim 🍕	nesne
+test	Uçağımız sabah altıda kalkıyor ✈️	nesne
+test	Bugün çok yoruldum, hiç hâlim kalmadı 😔	uzuntu
+test	Kalbim kırıldı, bir daha konuşmam 💔	uzuntu
+test	Ay çok utandım, herkes bana baktı 🙈	mizah,saskinlik,uzuntu

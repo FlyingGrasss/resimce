@@ -3,12 +3,14 @@
   label.py --limit 150     pilot
   label.py                 everything that is still missing
   label.py --gold          machine labels for the gold rows, kept apart; only for comparison
+  label.py --synthetic     the messages of generate.py, without showing the intended sense
   label.py --report        progress and distribution, no requests
 """
 
 import argparse
 import json
 import msvcrt
+import re
 import statistics
 import sys
 import time
@@ -20,8 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as c  # noqa: E402
 
 HOST = "http://127.0.0.1:11434"
-MODEL = "qwen3:8b"
-PROMPT_VERSION = "p1"
+MODEL = "gemma4:e4b"  # --model changes it; every model has its own output file.
+PROMPT_VERSION = "p3"
 
 SYSTEM = (
     "Türkçe metinlerde ⟦ ⟧ içine alınmış resimcenin (emojinin) o cümledeki anlamını seçersin.\n"
@@ -30,7 +32,16 @@ SYSTEM = (
     + "\n".join(
         f"- {s['id']}: {s['definition']} Sınır: {s['boundary']} Örnek: {s['example']}" for s in c.SENSES["senses"]
     )
-    + "\n\nYalnızca bir anlam seç ve JSON olarak yaz."
+    + "\n\nKarar verirken önce sözcüklere bak, resimceyi sonra yorumla:\n"
+    '- Yazan kendi haline, başına gelen komik bir olaya veya arkadaşına dostça gülüyorsa mizah. Şakaların çoğu alay değildir.\n'
+    '- alay yalnızca belirli bir kişi, grup veya kurum açıkça küçümseniyorsa ya da övgü sözü kötü bir davranış için söyleniyorsa seçilir. Emin değilsen alay seçme.\n'
+    '- Ağlayan yüz (😭) ve kafatası (💀) komik bir olayda "gülmekten öldüm" demektir: mizah. Acı bir olayda uzuntu.\n'
+    '- Ters yüz (🙃) terslik anlatan veya inanmadığını belli eden cümlede alay.\n'
+    '- Birleşen eller (🙏) henüz olmamış bir şeyi istiyorsa rica_dua, olmuş bir iyiliğe karşılıksa tesekkur.\n'
+    '- Ateş (🔥) övüyorsa sevgi veya onay; gerçek ateş, yangın, soba ise nesne.\n'
+    '- nesne, resimcenin çizdiği şey cümlede geçiyorsa seçilir. Yüz resimceleri nesne olamaz.\n'
+    '- Yakınma ve kızgınlık ofke; sevinçli haber ve başarı kutlama; hiçbir ipucu yoksa belirsiz.\n'
+    "\nYalnızca bir anlam seç ve JSON olarak yaz."
 )
 SCHEMA = {
     "type": "object",
@@ -95,10 +106,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int)
     parser.add_argument("--gold", action="store_true")
+    parser.add_argument("--synthetic", action="store_true")
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--wait", action="store_true", help="wait until the model is downloaded")
+    parser.add_argument("--model", default=MODEL)
     args = parser.parse_args()
-    source, target = ("gold_rows", "gold_silver") if args.gold else ("pool", "silver")
+    globals()["MODEL"] = args.model
+    source, target = (
+        ("gold_rows", "gold_silver") if args.gold
+        else ("synthetic", "synthetic_silver") if args.synthetic
+        else ("pool", "silver")
+    )
+    target += "_" + re.sub(r"\W+", "", args.model)
     rows = c.read_jsonl(c.WORK / f"{source}.jsonl")
     out = c.WORK / f"{target}.jsonl"
     done = {d["id"]: d for d in c.read_jsonl(out) if d["prompt"] == PROMPT_VERSION}
