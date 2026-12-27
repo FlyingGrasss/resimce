@@ -94,7 +94,7 @@ export default function MethodPage() {
         </p>
         <p>
           Modelleri, eğitimde görmedikleri 879 gerçek örnekte bir kez sınadık.
-          Büyük modelin seçimi örneklerin %92,0’sinde, küçük modelinki
+          Büyük modelin seçimi örneklerin %92’sinde, küçük modelinki
           %89,9’unda etiketle aynıydı. Cümleye bakmadan her resimceye en sık
           anlamını veren basit yöntemde bu oran %81,7’dir.
         </p>
