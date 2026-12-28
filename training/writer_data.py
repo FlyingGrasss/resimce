@@ -1,13 +1,15 @@
 """Pairs of an emoji-only message and its Turkish sentence, for writer.py.
 
-Two sources, used for training only:
+Three sources, used for training only:
   writer_pairs/*.tsv   written one by one by Claude, by theme
+  work/writer_v2/      sentences by Claude for the strings of writer_inputs.py; not in Git, the strings are not ours
   grammar()            short sentences built from the word lists below, so emoji and word always match
 writer_test.tsv is the test. Nothing close to it stays in the training pairs.
 
   writer_data.py       counts and samples
 """
 
+import json
 import random
 import re
 import sys
@@ -20,7 +22,40 @@ from generate import grams, near  # noqa: E402
 
 FOLDER = c.ROOT / "writer_pairs"
 TEST = c.ROOT / "writer_test.tsv"
+STRINGS = c.WORK / "writer_v2"
+# Emoji strings of the larger tests. They have no expected sentence.
+LATER_TESTS = [c.WORK / "writer_big" / "all.jsonl", STRINGS / "test.jsonl"]
 GRAMMAR_ROWS = 4000
+
+# --- What the model reads for an emoji --------------------------------------
+
+EMOJI = json.loads((c.ROOT.parent / "src" / "generated" / "emoji.json").read_text(encoding="utf-8"))
+TONE = re.compile(r"-1F3F[B-F]")
+BY_BARE_ID = {e["id"].replace("-FE0F", ""): e["id"] for e in EMOJI}
+KEYWORDS = 5
+
+
+def plain_id(emoji_id):
+    """The same emoji without a skin tone, when there is one."""
+    return BY_BARE_ID.get(TONE.sub("", emoji_id).replace("-FE0F", ""), emoji_id)
+
+
+def input_text(emoji):
+    """The Turkish name without the skin tone, and keywords that say something new."""
+    name = re.sub(r":?\s*(orta )?(açık|koyu|orta) cilt tonu( sağa dönük)?", "", emoji["trName"]).strip(" ,:")
+    known = set(name.lower().split()) | {"el", "yüz", "işaret", "hareket", "sembol"}
+    words = [k for k in emoji["trKeywords"] if "cilt" not in k and not set(k.lower().split()) <= known and re.search(r"[^\W\d]", k)]
+    return f"{name} ({', '.join(words[:KEYWORDS])})" if words else name
+
+
+BY_ID = {e["id"]: e for e in EMOJI}
+INPUT = {i: input_text(BY_ID[plain_id(i)]) for i in BY_ID}
+
+
+def source(ids):
+    """The model's input. A repeated emoji counts once, or the sentence repeats itself too."""
+    return "; ".join(dict.fromkeys(INPUT[i] for i in ids))
+
 
 # --- Turkish verb forms -----------------------------------------------------
 
@@ -233,16 +268,28 @@ def emoji_ids(strings):
     return out
 
 
+def string_pairs():
+    """The strings of writer_inputs.py with the sentence that was written for each id."""
+    out = []
+    for path in sorted(STRINGS.glob("strings-*.tsv")):
+        emoji = dict(read_pairs(path))
+        for part in sorted(STRINGS.glob(f"pairs-{path.stem}*.tsv")):
+            out += [{"emoji": emoji[i], "text": t, "source": "strings"} for i, t in read_pairs(part) if t != "-" and i in emoji]
+    return out
+
+
 def load():
     """Training pairs of both sources and the test rows, each as {ids, text, source}."""
     test = [{"emoji": e, "text": t, "source": "test"} for e, t in read_pairs(TEST)]
     for row, ids in zip(test, emoji_ids([r["emoji"] for r in test])):
         assert ids, row
         row["ids"] = ids
-    test_sets = {frozenset(r["ids"]) for r in test}
+    later = [r for path in LATER_TESTS if path.exists() for r in c.read_jsonl(path)]
+    test_sets = {frozenset(map(plain_id, r["ids"])) for r in [*test, *later]}
     test_grams = [grams(r["text"]) for r in test]
 
     rows = [{"emoji": e, "text": t, "source": p.stem} for p in sorted(FOLDER.glob("*.tsv")) for e, t in read_pairs(p)]
+    rows += string_pairs()
     rows += [{"emoji": e, "text": t, "source": "grammar"} for e, t in grammar(GRAMMAR_ROWS)]
     drop, kept, seen = Counter(), [], set()
     for row, ids in zip(rows, emoji_ids([r["emoji"] for r in rows])):
@@ -254,7 +301,7 @@ def load():
             drop["sentence"] += 1
         elif any(c.profane(t) for t in c.tokens(row["text"])):
             drop["profane"] += 1
-        elif frozenset(ids) in test_sets or any(near(grams(row["text"]), g) for g in test_grams):
+        elif frozenset(map(plain_id, ids)) in test_sets or any(near(grams(row["text"]), g) for g in test_grams):
             drop["like a test row"] += 1
         elif key in seen:
             drop["repeated"] += 1

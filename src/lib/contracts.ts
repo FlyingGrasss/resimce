@@ -96,6 +96,8 @@ export interface TranslatedLine {
   line: number;
   /** Emoji-free Turkish, one line, without a chat message's time and sender. */
   text: string;
+  /** Set when the experimental writer guessed the sentence of an emoji-only line. */
+  experimental?: true;
 }
 
 export interface TranslationResult {

@@ -196,6 +196,13 @@ export function ResultView({
         </details>
         <h3 className="mt-4 text-sm font-medium">Düz Türkçe</h3>
         <PlainLines text={text} occurrences={occurrences} result={result} />
+        {result.lines.some((item) => item.experimental) && (
+          <p className="mt-2 text-sm leading-6 text-muted">
+            <span className="font-medium text-text">Deneysel:</span> Yalnızca
+            resimceden oluşan mesajların cümlesini ayrı bir model tahmin eder.
+            Yanılabilir.
+          </p>
+        )}
       </div>
 
       <div>

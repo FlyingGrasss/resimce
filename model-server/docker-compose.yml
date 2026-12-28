@@ -1,4 +1,4 @@
-# .env beside this file holds MODEL_SERVER_SECRET. The model files are in ./model, outside Git.
+# .env beside this file holds MODEL_SERVER_SECRET. The model files are in ./model and ../writer-server/model, outside Git.
 services:
   model:
     build:
@@ -9,9 +9,29 @@ services:
     environment:
       MODEL_SERVER_SECRET: ${MODEL_SERVER_SECRET:?}
     volumes: ["./model:/model:ro"]
+    networks: [default, writer]
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 1500m
     pids_limit: 100
+  # The experimental sentence writer. Only the service above can reach it.
+  writer:
+    build:
+      context: ..
+      dockerfile: writer-server/Dockerfile
+    restart: unless-stopped
+    environment:
+      THREADS: "3"
+    volumes: ["../writer-server/model:/model:ro"]
+    networks: [writer]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 3g
+    pids_limit: 100
+networks:
+  writer:
+    internal: true

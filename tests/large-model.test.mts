@@ -33,7 +33,8 @@ test("a valid text goes to the model server with the secret and comes back as pr
   const { post, calls } = setup();
   const response = await post({ text: "Gülmekten öldüm 😭" });
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { predictions: good });
+  assert.deepEqual(await response.json(), { predictions: good, sentences: [null] });
+  assert.equal(calls.length, 1, "a text with words does not go to the writer");
   assert.equal(calls[0]!.url, "https://model.example/tahmin");
   assert.equal(new Headers(calls[0]!.init.headers).get("authorization"), "Bearer gizli");
   assert.deepEqual(JSON.parse(String(calls[0]!.init.body)), { lines: ["Gülmekten öldüm 😭"] });
@@ -70,4 +71,47 @@ test("the shared limit answers 429 with Retry-After", async () => {
   assert.equal(response.status, 429);
   assert.equal(response.headers.get("retry-after"), "7");
   assert.equal(calls.length, 0);
+});
+
+/** Answers /tahmin with one empty prediction list per line and /yaz with `written`. */
+function withWriter(written: (init: RequestInit) => Promise<Response>, over: Partial<ModelHandlerDeps> = {}) {
+  const asked: unknown[] = [];
+  const { post } = setup({
+    fetch: async (url, init) => {
+      if (String(url).endsWith("/yaz")) {
+        asked.push(JSON.parse(String(init!.body)));
+        return written(init!);
+      }
+      const { lines } = JSON.parse(String(init!.body)) as { lines: string[] };
+      return Response.json({ predictions: lines.map(() => []) });
+    },
+    ...over,
+  });
+  return { post, asked };
+}
+
+test("only emoji-only lines go to the writer, as dictionary ids", async () => {
+  const { post, asked } = withWriter(async () => Response.json({ sentences: ["Pizza yiyip film izledik."] }));
+  const response = await post({ text: "Merhaba 👋\n🍕 🎬!\n😂" });
+  assert.deepEqual(asked, [{ messages: [["1F355", "1F3AC"]] }]);
+  const { sentences } = (await response.json()) as { sentences: unknown };
+  assert.deepEqual(sentences, [null, "Pizza yiyip film izledik.", null]);
+});
+
+test("a broken, slow or odd writer never costs the main answer", async () => {
+  const cases: ((init: RequestInit) => Promise<Response>)[] = [
+    async () => Promise.reject(new Error("refused")),
+    async () => new Response("x", { status: 503 }),
+    async () => Response.json({ sentences: [] }),
+    async () => Response.json({ sentences: ["Pizza 🍕"] }),
+    async () => Response.json({ sentences: ["a\u202Eb"] }),
+    async () => Response.json({ sentences: [7] }),
+    (init) =>
+      new Promise((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("aborted")))),
+  ];
+  for (const written of cases) {
+    const response = await withWriter(written, { writerTimeoutMs: 30 }).post({ text: "🍕🎬" });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { predictions: [[]], sentences: [null] });
+  }
 });

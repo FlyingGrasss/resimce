@@ -38,11 +38,16 @@ export function linesToRead(text: string): string[] {
   return emojiLines(text, parseOccurrences(text)).map(({ body }) => body);
 }
 
-/** `byLine` has the predictions for each line of `linesToRead`, in that order. */
+/**
+ * `byLine` has the predictions for each line of `linesToRead`, in that order.
+ * `sentences`, in the same order, has what the experimental writer made of an
+ * emoji-only line, or null.
+ */
 export function translateWithPredictions(
   text: string,
   byLine: Prediction[][],
   version: string,
+  sentences: (string | null)[] = [],
 ): TranslationResult {
   const occurrences = parseOccurrences(text);
   const meanings: Meaning[] = [];
@@ -85,6 +90,11 @@ export function translateWithPredictions(
       end = o.end;
     }
     plain += body.slice(end);
+    const sentence = sentences[index];
+    if (sentence) {
+      lines.push({ line, text: sentence, experimental: true });
+      continue;
+    }
     lines.push({
       line,
       text: plain.replace(/\s+/g, " ").replace(/\s+([.,!?…])/g, "$1").trim() || "(Anlamı belirsiz)",

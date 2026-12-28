@@ -54,7 +54,13 @@ async function readSmall(text: string): Promise<Prediction[][]> {
   return out;
 }
 
-async function readLarge(text: string): Promise<Prediction[][]> {
+interface LargeAnswer {
+  predictions: Prediction[][];
+  /** Sentences of the experimental writer for emoji-only lines, null for the others. */
+  sentences?: (string | null)[];
+}
+
+async function readLarge(text: string): Promise<LargeAnswer> {
   const response = await fetch("/api/ceviri/model", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -62,19 +68,18 @@ async function readLarge(text: string): Promise<Prediction[][]> {
     signal: AbortSignal.timeout(12_000),
   });
   if (!response.ok) throw new Error(`Large model: ${response.status}`);
-  return ((await response.json()) as { predictions: Prediction[][] }).predictions;
+  return (await response.json()) as LargeAnswer;
 }
 
-export interface Reading {
+export interface Reading extends LargeAnswer {
   used: ModelSize;
-  predictions: Prediction[][];
 }
 
 /** When the home server does not answer, the small model reads the text instead. */
 export async function readWith(size: ModelSize, text: string): Promise<Reading> {
   if (size === "large") {
     try {
-      return { used: "large", predictions: await readLarge(text) };
+      return { used: "large", ...(await readLarge(text)) };
     } catch {
       // Falls through to the small model; the panel says so.
     }

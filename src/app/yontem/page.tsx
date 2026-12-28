@@ -79,6 +79,13 @@ export default function MethodPage() {
           bazen yanılabilir.
         </p>
         <p>
+          Yalnızca resimcelerden oluşan mesajlarda çevrilecek bir cümle yoktur.
+          Büyük model seçildiğinde, arka arkaya 2 ile 12 arasında resimce
+          yazılan böyle mesajların cümlesini deneysel üçüncü bir modelimiz
+          yazar. Örneğin 🍕🎬 yazıldığında “Pizza yiyip film izleyeceğiz.”
+          gibi bir cümle kurar. Sayfa bu cümleyi “Deneysel” olarak belirtir.
+        </p>
+        <p>
           Büyük model bizim sunucumuzda çalışır. Seçildiğinde yazılan metin bu
           sunucuya gider, ama orada kaydedilmez. Küçük model tarayıcıda çalışır
           ve metni bir yere göndermez. Büyük model yanıt vermezse sonucu küçük
@@ -123,6 +130,20 @@ export default function MethodPage() {
           anlaştığı örneklerle yapıldığı için anlamı tartışmalı cümleler bu
           oranların dışındadır. Modeller gülme, sevgi ve şaşkınlığı iyi, alay ve
           öfkeyi daha zayıf ayırt etmektedir.
+        </p>
+        <p>
+          Cümle yazan deneysel modeli, Türkçe VBART modelinin üzerine eğittik.
+          Eğitimde kullandığımız resimce ve cümle çiftlerinin yaklaşık 9.400’ünü
+          Claude adlı yapay zekâ yazdı, 4.000’ini hazırladığımız sözcük
+          listelerinden bir program kurdu. Bu çiftleri insanlar yazmadı ve tek
+          tek denetlemedi.
+        </p>
+        <p>
+          Bu modeli eğitimde görmediği 299 mesajla sınadık. Cümleleri, hangi
+          modelin yazdığını bilmeyen yapay zekâ puanlayıcıları okudu. Cümlelerin
+          %72’sini uygun, %26’sını kısmen uygun, %2’sini yanlış buldular. İlk
+          sürümde uygun bulunanların oranı %16’ydı. Puanlayıcılar da yapay zekâ
+          olduğu için bu oranlar insanların değerlendirmesinin yerini tutmaz.
         </p>
       </Section>
 

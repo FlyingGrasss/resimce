@@ -15,6 +15,8 @@ const MAX_BYTES = 64_000;
 const MAX_LINES = 100;
 const MAX_ROWS = 100;
 const MAX_WAITING = 8;
+const MAX_WRITING = 4;
+const writer = process.env.WRITER_URL ?? "http://writer:8096";
 const BATCH = 8;
 
 const encoder = createEncoder(JSON.parse(readFileSync(`${folder}/encoder.json`, "utf8")));
@@ -54,6 +56,22 @@ function readLines(body: string): string[] | null {
   }
 }
 
+/** Passes the request to the experimental writer, which has no public port and checks the content itself. */
+async function write(body: Buffer): Promise<{ status: number; value: object }> {
+  try {
+    const answer = await fetch(`${writer}/yaz`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: new Uint8Array(body),
+      signal: AbortSignal.timeout(9_000),
+    });
+    return { status: answer.status, value: (await answer.json()) as object };
+  } catch {
+    return { status: 503, value: { code: "writer_unavailable" } };
+  }
+}
+
+let writing = 0;
 let waiting = 0;
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -64,7 +82,8 @@ const server = createServer(async (request, response) => {
   };
   try {
     if (request.url === "/saglik" && request.method === "GET") return send(200, { ok: true });
-    if (request.url !== "/tahmin" || request.method !== "POST") return send(404, { code: "not_found" });
+    const known = request.url === "/tahmin" || request.url === "/yaz";
+    if (!known || request.method !== "POST") return send(404, { code: "not_found" });
     if (!allowed(request.headers.authorization)) return send(401, { code: "unauthorized" });
     const chunks: Buffer[] = [];
     let size = 0;
@@ -72,6 +91,12 @@ const server = createServer(async (request, response) => {
       size += (chunk as Buffer).length;
       if (size > MAX_BYTES) return send(413, { code: "too_large" });
       chunks.push(chunk as Buffer);
+    }
+    if (request.url === "/yaz") {
+      if (writing >= MAX_WRITING) return send(503, { code: "busy" });
+      writing += 1;
+      const answer = await write(Buffer.concat(chunks)).finally(() => (writing -= 1));
+      return send(answer.status, answer.value);
     }
     const lines = readLines(Buffer.concat(chunks).toString("utf8"));
     if (!lines) return send(400, { code: "invalid" });

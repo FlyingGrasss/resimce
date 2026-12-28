@@ -1,4 +1,5 @@
 import { parseOccurrences } from "../emoji.ts";
+import { emojiOnlyIds, MAX_WRITTEN_LINES } from "../emoji-only.ts";
 import { linesToRead, type Prediction } from "../project-model.ts";
 import { clientAddress, type RateLimiter } from "./rate-limit.ts";
 import { readJson } from "./read-json.ts";
@@ -14,6 +15,7 @@ export interface ModelHandlerDeps {
   trustedIpHeader: string | undefined;
   fetch?: typeof fetch;
   timeoutMs?: number;
+  writerTimeoutMs?: number;
 }
 
 function reply(value: unknown, status: number, headers?: HeadersInit): Response {
@@ -48,6 +50,42 @@ export function isPredictions(value: unknown, lines: number): value is Predictio
   );
 }
 
+function isSentence(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.trim() !== "" &&
+    value.length <= 300 &&
+    value.isWellFormed() &&
+    !/[\p{Cc}\p{Cf}]/u.test(value) &&
+    parseOccurrences(value).length === 0
+  );
+}
+
+/**
+ * Asks the experimental writer about the emoji-only lines. The answer has one
+ * entry per line. Any problem gives null, so that the sense model's answer stays.
+ */
+async function writtenSentences(
+  lines: string[],
+  ask: (path: string, body: object) => Promise<unknown>,
+): Promise<(string | null)[]> {
+  const out: (string | null)[] = lines.map(() => null);
+  const wanted = lines
+    .flatMap((line, index) => {
+      const ids = emojiOnlyIds(line);
+      return ids ? [{ index, ids }] : [];
+    })
+    .slice(0, MAX_WRITTEN_LINES);
+  if (wanted.length === 0) return out;
+  const answer = (await ask("yaz", { messages: wanted.map((w) => w.ids) })) as { sentences?: unknown } | null;
+  const sentences = answer?.sentences;
+  if (!Array.isArray(sentences) || sentences.length !== wanted.length) return out;
+  wanted.forEach(({ index }, i) => {
+    if (isSentence(sentences[i])) out[index] = sentences[i];
+  });
+  return out;
+}
+
 /** Passes the text to the home server that runs the large model. Nothing is logged. */
 export function createModelHandler(deps: ModelHandlerDeps) {
   return async function handle(request: Request): Promise<Response> {
@@ -78,21 +116,31 @@ export function createModelHandler(deps: ModelHandlerDeps) {
       if (!decision.allowed) return tooMany(decision.retryAfterSeconds);
 
       const lines = linesToRead(text);
-      const answer = await (deps.fetch ?? fetch)(`${url.replace(/\/$/, "")}/tahmin`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
-        body: JSON.stringify({ lines }),
-        signal: deadline,
-        redirect: "error",
-        cache: "no-store",
-      }).then(
-        async (r) => (r.ok ? ((await r.json()) as { predictions?: unknown }) : null),
-        () => null,
-      ).catch(() => null);
+      const ask = async (path: string, content: object, signal: AbortSignal): Promise<unknown> => {
+        try {
+          const r = await (deps.fetch ?? fetch)(`${url.replace(/\/$/, "")}/${path}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
+            body: JSON.stringify(content),
+            signal,
+            redirect: "error",
+            cache: "no-store",
+          });
+          return r.ok ? await r.json() : null;
+        } catch {
+          return null;
+        }
+      };
+      // The writer gives up first, so a slow one cannot take the main answer with it.
+      const writerDeadline = AbortSignal.any([deadline, AbortSignal.timeout(deps.writerTimeoutMs ?? 7_000)]);
+      const [answer, sentences] = await Promise.all([
+        ask("tahmin", { lines }, deadline) as Promise<{ predictions?: unknown } | null>,
+        writtenSentences(lines, (path, content) => ask(path, content, writerDeadline)),
+      ]);
       if (!isPredictions(answer?.predictions, lines.length)) {
         return fail(503, "MODEL_UNAVAILABLE", "Büyük model şu anda kullanılamıyor.");
       }
-      return reply({ predictions: answer.predictions }, 200);
+      return reply({ predictions: answer.predictions, sentences }, 200);
     } catch {
       return fail(500, "INTERNAL_ERROR", "Beklenmeyen bir hata oluştu. Yeniden deneyin.");
     }

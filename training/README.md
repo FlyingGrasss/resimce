@@ -84,23 +84,33 @@ model's `forward` when exporting, or the file silently mixes them up.
 
 ## Experiment: a model that writes sentences
 
-`writer.py` fine-tunes [VBART-Medium](https://huggingface.co/vngrs-ai/VBART-Medium-Base) (CC BY-NC-SA 4.0,
-non-commercial) to write one Turkish sentence for an emoji-only message. It reads the emojis' Turkish names. The site
-does not use it.
+`writer.py` fine-tunes [VBART-Large](https://huggingface.co/vngrs-ai/VBART-Large-Base) (CC BY-NC-SA 4.0,
+non-commercial) to write one Turkish sentence for an emoji-only message. It reads the emojis' Turkish names and
+keywords, without skin tones and repeats. `writer-server/` runs it for the site, labelled "Deneysel".
 
-- Training pairs (`writer_data.py`): about 3,150 written by Claude in `writer_pairs/`, and 3,976 built in code from word
-  lists. No pair was written or checked by a person. `gemma4:e4b` was tried first and dropped: its sentences often did
-  not match the emojis.
-- Test: `writer_test.tsv`, 40 messages with one expected sentence each, written by Claude before training. Training
-  pairs close to them are removed.
-- 28 Dec 2026, 12 epochs, seed 1, test run once: chrF 41.8, against 18.4 for the bare emoji names. Validation 34.3.
-  chrF compares wording with one expected sentence. **It is not accuracy.** Correct sentences in other words score low.
+- Training pairs (`writer_data.py`): about 5,200 in `writer_pairs/` and 4,172 for strings of Text2Emoji and the tweets,
+  all written by Claude, and 3,976 built in code from word lists. No pair was written or checked by a person. The 4,172
+  stay in `work/`, because their emoji strings may not be passed on. Without them the result cannot be repeated exactly.
+- Large, 8 epochs, batch 32, seed 1: validation chrF 37.4. Medium, 12 epochs, same pairs: 32.1. chrF compares wording
+  with one expected sentence. **It is not accuracy.**
+- First version (28 Dec 2026, VBART-Medium, 7,127 pairs, names only): 41.8 chrF on the 40 rows of `writer_test.tsv`, but
+  only 21% right on 500 outside strings. 😉 and 💜 were in one pair each, and the 40 rows were too much like the pairs.
+- Blind test (29 Dec 2026, used once, `writer_big_test.py`): 299 strings set aside before the new pairs were written, 180
+  from Text2Emoji and 119 from tweets. Claude scored both versions' sentences mixed, without the version's name.
+
+| | Right | Partly right | Wrong |
+| --- | --- | --- | --- |
+| First version | 16% | 44% | 40% |
+| **As shipped** | **72%** | 26% | 2% |
+| As shipped, tweets only | 82% | 16% | 2% |
+
+Claude wrote the pairs and Claude scored the answers, so a test with people could give another result.
 
 ```powershell
 $py = "training\work\bertenv\Scripts\python.exe"
 & $py -I training\writer_data.py            # counts and samples
-& $py -I training\writer.py train
-& $py -I training\writer.py ask 🍕🎬❤️
+& $py -I training\writer.py train --base Large --out writer-large --epochs 8
+& $py -I training\writer.py ask --out writer-large 🍕🎬❤️
 ```
 
 ## Decisions

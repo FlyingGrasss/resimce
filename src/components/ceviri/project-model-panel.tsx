@@ -73,7 +73,12 @@ export function ProjectModelPanel({ submittedText }: { submittedText: string }) 
         <ResultView
           text={submittedText}
           occurrences={parseOccurrences(submittedText)}
-          result={translateWithPredictions(submittedText, reading.predictions, MODEL_VERSIONS[reading.used])}
+          result={translateWithPredictions(
+            submittedText,
+            reading.predictions,
+            MODEL_VERSIONS[reading.used],
+            reading.sentences,
+          )}
         />
       )}
     </>

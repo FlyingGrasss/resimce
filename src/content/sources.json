@@ -140,6 +140,45 @@
       "version": "6e02491",
       "licence": "MIT",
       "usage": "Küçük modelimizi bunun üzerine eğittik."
+    },
+    {
+      "id": "vbart-large",
+      "title": "VBART-Large",
+      "authors": [
+        "Meliksah Turker",
+        "Mehmet Erdi Ari",
+        "Aydin Han"
+      ],
+      "url": "https://huggingface.co/vngrs-ai/VBART-Large-Base",
+      "version": "893243a",
+      "licence": "CC BY-NC-SA 4.0 (ticari olmayan kullanım)",
+      "usage": "Yalnızca resimceden oluşan mesajların cümlesini yazan deneysel modelimizi bunun üzerine eğittik."
+    },
+    {
+      "id": "text2emoji",
+      "title": "Text2Emoji (EmojiLM)",
+      "authors": [
+        "Letian Peng",
+        "Zilong Wang",
+        "Hang Liu",
+        "Zihan Wang",
+        "Jingbo Shang"
+      ],
+      "url": "https://huggingface.co/datasets/KomeijiForce/Text2Emoji",
+      "version": "arXiv:2311.01751, 2023",
+      "licence": "Veri sayfasında belirtilmemiş, bu yüzden yeniden paylaşmıyoruz",
+      "usage": "Deneysel modelin eğitiminde ve sınanmasında resimce dizilerini kullandık."
+    },
+    {
+      "id": "claude",
+      "title": "Claude",
+      "authors": [
+        "Anthropic"
+      ],
+      "url": "https://www.anthropic.com/claude",
+      "version": "Aralık 2026",
+      "licence": "Çevrim içi hizmet olarak kullanıldı",
+      "usage": "Deneysel modelin eğitim cümlelerinin çoğunu yazdı ve sınamada modelin cümlelerini puanladı."
     }
   ],
   "research": [
