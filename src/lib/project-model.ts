@@ -1,12 +1,14 @@
 /**
  * Shows the choices of the project's own models. A model picks one of the senses
  * for each emoji. It does not write sentences, so the plain text is the original
- * line with the sense in brackets. The models are trained in training/.
+ * line with the sense in brackets. When an object emoji replaces a word, the word
+ * in brackets comes from missing-word.ts. The models are trained in training/.
  */
 import { contextFreeScore } from "./context-free.ts";
 import type { Meaning, TranslationResult } from "./contracts.ts";
 import { parseOccurrences } from "./emoji.ts";
 import { emojiLines } from "./lines.ts";
+import { missingWord } from "./missing-word.ts";
 
 export interface Prediction {
   ordinal: number;
@@ -53,29 +55,32 @@ export function translateWithPredictions(
     let plain = "";
     let end = 0;
     let previous = "";
-    for (const o of found) {
+    for (const [position, o] of found.entries()) {
       const prediction = predictions.get(o.ordinal);
       const probability = prediction ? Math.max(...prediction.probabilities) : 0;
       const sense = prediction && SENSES[prediction.sense];
       const certain = sense !== undefined && probability >= MIN_PROBABILITY;
       const percent = `%${Math.round(probability * 100)}`;
+      const noun = certain && prediction?.sense === "nesne" ? missingWord(body, found, position) : "";
       meanings.push({
         ordinal,
         sense: certain ? sense.name : "Belirsiz",
         gloss: !prediction
           ? "Bu resimce modelin sözlüğünde bulunmuyor."
           : certain
-            ? `Model bu resimceyi ${sense.meaning} olarak yorumladı. Modelin bu seçime verdiği olasılık ${percent}.`
+            ? `Model bu resimceyi ${sense.meaning} olarak yorumladı. Modelin bu seçime verdiği olasılık ${percent}.${noun ? ` Cümlede eksik kalan “${noun}” sözcüğünü model değil, hazır sözcük listemiz ekledi.` : ""}`
             : `Model bu cümlede tek bir anlam seçemedi.${sense ? ` En yakın bulduğu anlam: ${sense.meaning} (${percent}).` : ""}`,
         kind: !certain ? "uncertain" : prediction?.sense === "nesne" ? "literal" : "contextual",
       });
       ordinal += 1;
 
       const between = body.slice(end, o.start);
-      const inline = certain ? sense.inline : "";
+      const inline = noun || (certain ? sense.inline : "");
+      // A case ending stays on its word: "(pizza)'yı".
+      const gap = /^['’]\p{L}/u.test(body.slice(o.end)) ? "" : " ";
       plain += between;
       // A run such as 😂😂😂 gets one bracket.
-      if (inline && !(between.trim() === "" && inline === previous)) plain += ` (${inline}) `;
+      if (inline && !(between.trim() === "" && inline === previous)) plain += ` (${inline})${gap}`;
       if (inline || between.trim() !== "") previous = inline;
       end = o.end;
     }

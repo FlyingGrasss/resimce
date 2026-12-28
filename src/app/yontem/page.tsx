@@ -71,6 +71,14 @@ export default function MethodPage() {
           olamadıklarında anlamı belirsiz bırakırlar.
         </p>
         <p>
+          Resimce bir sözcüğün yerine yazıldıysa cümle eksik kalır. Örneğin “Bu
+          akşam 🍕 yiyelim mi?” cümlesinde “pizza” sözcüğü yoktur. Model düz
+          anlamı seçtiğinde bu sözcüğü bizim hazırladığımız bir listeden alıp
+          ayraç içinde ekliyoruz. Sözcüğün eksik olduğunu model değil,
+          resimceden sonra gelen sözcüğe bakan bir kural belirler. Bu kural
+          bazen yanılabilir.
+        </p>
+        <p>
           Büyük model bizim sunucumuzda çalışır. Seçildiğinde yazılan metin bu
           sunucuya gider, ama orada kaydedilmez. Küçük model tarayıcıda çalışır
           ve metni bir yere göndermez. Büyük model yanıt vermezse sonucu küçük

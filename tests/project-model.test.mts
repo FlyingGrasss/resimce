@@ -56,6 +56,12 @@ test("the small model reads the sentences that the old model got wrong", async (
   assert.equal((await read("asdfgh 🙃"))[0]!.sense, "belirsiz");
 });
 
+test("the small model's answer keeps the words that emojis replace", async () => {
+  const text = "Bu akşam 🍕 yiyip 🎬 izleyelim mi?";
+  const { lines } = translateWithPredictions(text, [await read(text)], "test");
+  assert.equal(lines[0]!.text, "Bu akşam (pizza) yiyip (film) izleyelim mi?");
+});
+
 test("a chat gives one emoji-free line per emoji line and one meaning per emoji", async () => {
   const text =
     "[19:30, 24.12.2026] Deniz: raporu bitirdik\n[19:31, 24.12.2026] Ekin: süper, çok güldüm 😂😂😂\n\ntamam\niyi ki varsın ❤️ 🎉";
