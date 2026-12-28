@@ -82,6 +82,27 @@ these numbers cannot be compared with the 71.4% of the first model, which was te
 The exported weights are 4-bit (8-bit embeddings). `token_type_ids` and `attention_mask` must keep the order of the
 model's `forward` when exporting, or the file silently mixes them up.
 
+## Experiment: a model that writes sentences
+
+`writer.py` fine-tunes [VBART-Medium](https://huggingface.co/vngrs-ai/VBART-Medium-Base) (CC BY-NC-SA 4.0,
+non-commercial) to write one Turkish sentence for an emoji-only message. It reads the emojis' Turkish names. The site
+does not use it.
+
+- Training pairs (`writer_data.py`): about 3,150 written by Claude in `writer_pairs/`, and 3,976 built in code from word
+  lists. No pair was written or checked by a person. `gemma4:e4b` was tried first and dropped: its sentences often did
+  not match the emojis.
+- Test: `writer_test.tsv`, 40 messages with one expected sentence each, written by Claude before training. Training
+  pairs close to them are removed.
+- 28 Dec 2026, 12 epochs, seed 1, test run once: chrF 41.8, against 18.4 for the bare emoji names. Validation 34.3.
+  chrF compares wording with one expected sentence. **It is not accuracy.** Correct sentences in other words score low.
+
+```powershell
+$py = "training\work\bertenv\Scripts\python.exe"
+& $py -I training\writer_data.py            # counts and samples
+& $py -I training\writer.py train
+& $py -I training\writer.py ask 🍕🎬❤️
+```
+
 ## Decisions
 
 - Emoji are found by `src/lib/emoji.ts` itself, through `parse.mjs`.
